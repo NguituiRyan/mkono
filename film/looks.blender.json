@@ -1,0 +1,10 @@
+{"jobs":1,"file":"blender/film.py","samples":40,"width":1440,"height":810,"scale":67,"scenes":[
+{"name":"open","args":["open"],"stills":[60,90,250]},
+{"name":"people","args":["people"],"stills":[90,175,225,300]},
+{"name":"learn","args":["learn"],"stills":[140,240,330,410],"transparent":160},
+{"name":"test","args":["test"],"stills":[20,60,170,250]},
+{"name":"sit","args":["sit"],"stills":[25,70]},
+{"name":"switch","args":["switch"],"stills":[60,175,240]},
+{"name":"lips","args":["lips"],"stills":[90]},
+{"name":"made","args":["made"],"stills":[40,100,180,262]},
+{"name":"end","args":["end"],"stills":[60,130,300]}],"note":"looks 1"}
