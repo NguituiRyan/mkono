@@ -143,6 +143,7 @@ def b_made():
         d=design(n,h); upd(); dg=bpy.context.evaluated_depsgraph_get()
         for q in d: me=bpy.data.meshes.new_from_object(q.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); q2=bpy.data.objects.new(n+'_d',me); C.objects.link(q2); q2.parent=h; q2.matrix_local=q.matrix_local.copy(); q2['src']=q.name
         if n=='arm':
+            upd() # a new object's matrix reads wrong until the scene has been updated
             from mathutils import Matrix as M_
             J=lambda z,a:M_.Translation((0,0,z))@M_.Rotation(math.radians(a),4,'Y')@M_.Translation((0,0,-z)); up_=J(.05,-24); fo_=up_@J(.35,88); ha_=fo_@J(.62,-64); W=dict(base=M_(),upper=up_,fore=fo_,hand=ha_)
             for nm,q in zip(model_parts,g): q.matrix_local=W.get(nm,M_())@q.matrix_local
