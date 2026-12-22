@@ -1,0 +1,600 @@
+{
+ "unit": "seconds of film time",
+ "bpm": "100 at heart, 92 to 102 as it follows the picture",
+ "key": "D major",
+ "beats": {
+  "open": [
+   [
+    0,
+    0
+   ],
+   [
+    10.4,
+    17
+   ]
+  ],
+  "people": [
+   [
+    10.4,
+    0
+   ],
+   [
+    22.4667,
+    20
+   ]
+  ],
+  "learn": [
+   [
+    22.4667,
+    0
+   ],
+   [
+    36.8667,
+    24
+   ]
+  ],
+  "test": [
+   [
+    36.8667,
+    0
+   ],
+   [
+    45.9167,
+    15
+   ],
+   [
+    47.2333,
+    17
+   ]
+  ],
+  "sit": [
+   [
+    47.2333,
+    0
+   ],
+   [
+    50.1667,
+    5
+   ]
+  ],
+  "switch": [
+   [
+    50.1667,
+    0
+   ],
+   [
+    55.4497,
+    9
+   ],
+   [
+    57.8997,
+    13
+   ],
+   [
+    60.4667,
+    17
+   ]
+  ],
+  "lips": [
+   [
+    60.4667,
+    0
+   ],
+   [
+    65.2667,
+    8
+   ]
+  ],
+  "made": [
+   [
+    65.2667,
+    0
+   ],
+   [
+    66.5467,
+    2
+   ],
+   [
+    68.3767,
+    5
+   ],
+   [
+    69.2967,
+    6.5
+   ],
+   [
+    70.2667,
+    8
+   ],
+   [
+    71.4667,
+    10
+   ],
+   [
+    72.6667,
+    12
+   ],
+   [
+    73.8667,
+    14
+   ],
+   [
+    75.0667,
+    16
+   ],
+   [
+    76.6333,
+    18
+   ]
+  ],
+  "end": [
+   [
+    76.6333,
+    0
+   ],
+   [
+    81.5433,
+    8
+   ],
+   [
+    83.5043,
+    11
+   ],
+   [
+    85.9843,
+    15
+   ],
+   [
+    88.4643,
+    19
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "name": "open: cup leaves the tray",
+   "picture": 4.42,
+   "sound": 4.42
+  },
+  {
+   "name": "people: Baraka arrives in a sweep of light",
+   "picture": 17.136,
+   "sound": 17.136
+  },
+  {
+   "name": "people: camera closes in",
+   "picture": 19.715,
+   "sound": 19.715
+  },
+  {
+   "name": "learn: first tries draw",
+   "picture": 24.0667,
+   "sound": 24.0667
+  },
+  {
+   "name": "learn: the paths fall away",
+   "picture": 33.6667,
+   "sound": 33.6667
+  },
+  {
+   "name": "test: bead 1",
+   "picture": 39.6687,
+   "sound": 39.6687
+  },
+  {
+   "name": "test: bead 2",
+   "picture": 39.8341,
+   "sound": 39.8341
+  },
+  {
+   "name": "test: bead 3",
+   "picture": 39.9996,
+   "sound": 39.9996
+  },
+  {
+   "name": "test: bead 4",
+   "picture": 40.1651,
+   "sound": 40.1651
+  },
+  {
+   "name": "test: bead 5",
+   "picture": 40.3305,
+   "sound": 40.3305
+  },
+  {
+   "name": "test: bead 6",
+   "picture": 40.496,
+   "sound": 40.496
+  },
+  {
+   "name": "test: bead 7",
+   "picture": 40.6614,
+   "sound": 40.6614
+  },
+  {
+   "name": "test: bead 8",
+   "picture": 40.8269,
+   "sound": 40.8269
+  },
+  {
+   "name": "test: bead 9",
+   "picture": 40.9924,
+   "sound": 40.9924
+  },
+  {
+   "name": "test: bead 10",
+   "picture": 41.1578,
+   "sound": 41.1578
+  },
+  {
+   "name": "test: bead 11",
+   "picture": 41.3233,
+   "sound": 41.3233
+  },
+  {
+   "name": "test: bead 12",
+   "picture": 41.4887,
+   "sound": 41.4887
+  },
+  {
+   "name": "test: beads meet",
+   "picture": 41.65,
+   "sound": 41.65
+  },
+  {
+   "name": "test: bead 13",
+   "picture": 41.6542,
+   "sound": 41.6542
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 41.6935,
+   "sound": 41.6935
+  },
+  {
+   "name": "test: beads meet",
+   "picture": 41.7667,
+   "sound": 41.7667
+  },
+  {
+   "name": "test: bead 14",
+   "picture": 41.8197,
+   "sound": 41.8197
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 41.9765,
+   "sound": 41.9765
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 41.9813,
+   "sound": 41.9813
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.2131,
+   "sound": 42.2131
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.5393,
+   "sound": 42.5393
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.6009,
+   "sound": 42.6009
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.6142,
+   "sound": 42.6142
+  },
+  {
+   "name": "test: beads meet",
+   "picture": 42.6167,
+   "sound": 42.6167
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.6624,
+   "sound": 42.6624
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.6895,
+   "sound": 42.6895
+  },
+  {
+   "name": "test: beads meet",
+   "picture": 42.7,
+   "sound": 42.7
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.7316,
+   "sound": 42.7316
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.8579,
+   "sound": 42.8579
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.8865,
+   "sound": 42.8865
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.9146,
+   "sound": 42.9146
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 42.9515,
+   "sound": 42.9515
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.0911,
+   "sound": 43.0911
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.2496,
+   "sound": 43.2496
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.2956,
+   "sound": 43.2956
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.3033,
+   "sound": 43.3033
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.3162,
+   "sound": 43.3162
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.3415,
+   "sound": 43.3415
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.3839,
+   "sound": 43.3839
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.4105,
+   "sound": 43.4105
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.4271,
+   "sound": 43.4271
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.4282,
+   "sound": 43.4282
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.4899,
+   "sound": 43.4899
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.5338,
+   "sound": 43.5338
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.642,
+   "sound": 43.642
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8165,
+   "sound": 43.8165
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8344,
+   "sound": 43.8344
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8823,
+   "sound": 43.8823
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8828,
+   "sound": 43.8828
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8899,
+   "sound": 43.8899
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.8936,
+   "sound": 43.8936
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 43.9081,
+   "sound": 43.9081
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 44.0202,
+   "sound": 44.0202
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 44.0357,
+   "sound": 44.0357
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 44.1086,
+   "sound": 44.1086
+  },
+  {
+   "name": "test: beads meet",
+   "picture": 44.4833,
+   "sound": 44.4833
+  },
+  {
+   "name": "test: beads rub",
+   "picture": 45.4556,
+   "sound": 45.4556
+  },
+  {
+   "name": "test: 14 of 14",
+   "picture": 45.9167,
+   "sound": 45.9167
+  },
+  {
+   "name": "sit: the line of light",
+   "picture": 47.5833,
+   "sound": 47.5833
+  },
+  {
+   "name": "switch: a choice lights",
+   "picture": 50.7397,
+   "sound": 50.7397
+  },
+  {
+   "name": "switch: a choice lights",
+   "picture": 52.1397,
+   "sound": 52.1397
+  },
+  {
+   "name": "switch: a choice lights",
+   "picture": 53.5397,
+   "sound": 53.5397
+  },
+  {
+   "name": "switch: a choice lights",
+   "picture": 54.9397,
+   "sound": 54.9397
+  },
+  {
+   "name": "switch: press, bring the tea",
+   "picture": 55.4497,
+   "sound": 55.4497
+  },
+  {
+   "name": "switch: camera turns to the arm",
+   "picture": 55.4997,
+   "sound": 55.4997
+  },
+  {
+   "name": "switch: press, stop",
+   "picture": 57.8997,
+   "sound": 57.8997
+  },
+  {
+   "name": "lips: press, carry on",
+   "picture": 60.5667,
+   "sound": 60.5667
+  },
+  {
+   "name": "made: design 2 turns in",
+   "picture": 66.2667,
+   "sound": 66.2667
+  },
+  {
+   "name": "made: design 3 turns in",
+   "picture": 67.1667,
+   "sound": 67.1667
+  },
+  {
+   "name": "made: design 4 turns in",
+   "picture": 68.0667,
+   "sound": 68.0667
+  },
+  {
+   "name": "made: design 5 turns in",
+   "picture": 68.9667,
+   "sound": 68.9667
+  },
+  {
+   "name": "made: model 1 turns in",
+   "picture": 69.8467,
+   "sound": 69.8467
+  },
+  {
+   "name": "made: wipe 1",
+   "picture": 70.2867,
+   "sound": 70.2867
+  },
+  {
+   "name": "made: model 2 turns in",
+   "picture": 71.0467,
+   "sound": 71.0467
+  },
+  {
+   "name": "made: wipe 2",
+   "picture": 71.4867,
+   "sound": 71.4867
+  },
+  {
+   "name": "made: model 3 turns in",
+   "picture": 72.2467,
+   "sound": 72.2467
+  },
+  {
+   "name": "made: wipe 3",
+   "picture": 72.6867,
+   "sound": 72.6867
+  },
+  {
+   "name": "made: the light reaches the kettle",
+   "picture": 72.8667,
+   "sound": 72.8667
+  },
+  {
+   "name": "made: model 4 turns in",
+   "picture": 73.4467,
+   "sound": 73.4467
+  },
+  {
+   "name": "made: wipe 4",
+   "picture": 73.8867,
+   "sound": 73.8867
+  },
+  {
+   "name": "made: model 5 turns in",
+   "picture": 74.6467,
+   "sound": 74.6467
+  },
+  {
+   "name": "made: wipe 5",
+   "picture": 75.0867,
+   "sound": 75.0867
+  },
+  {
+   "name": "end: the solid arm arrives",
+   "picture": 81.3433,
+   "sound": 81.3433
+  },
+  {
+   "name": "end: the cup appears",
+   "picture": 82.3043,
+   "sound": 82.3043
+  }
+ ]
+}
