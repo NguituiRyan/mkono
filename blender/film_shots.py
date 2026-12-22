@@ -116,22 +116,22 @@ def f_sit(t):
 
 # ---- switch: the real app on a tablet, one big button, and the arm behind it
 APP=next((d for d in(os.path.join(ROOT,'film','app'),os.path.join(ROOT,'film','out','app')) if os.path.isdir(d)),''); PR=TL['press']
-# The button stands on her own tray, a hand's width from her fingers, and the tablet on a stalk at the tray's far edge, turned to her eyes.
-BTN=(.365,.16,.745); TAB=(.80,.0,.96); EYES=(.09,0,1.23)
+# Seen first through her own eyes: the button stands on her tray, and the tablet on a stalk at the tray's left edge, turned to her face.
+BTN=(.365,.235,.745); TAB=(.30,.42,.86); EYES=(.09,0,1.23)
 def b_switch():
-    room(); furniture(); arm(); person('shosho'); dust(); al=mat('alu','2A2E38',.35,.7); st=empty('tab',None,TAB); st.rotation_euler=(0,-math.atan2(EYES[2]-TAB[2],math.dist(EYES[:2],TAB[:2])),math.atan2(EYES[1]-TAB[1],EYES[0]-TAB[0])); st=empty('tab_l',st,(0,0,-.0925)); box('tablet',(.009,.285,.185),(0,0,.0925),al,st,.004); box('grip',(.012,.06,.05),(-.009,0,.0925),al,st,.004); ex=TRAY[0]+TRAY[1]
-    tube('stalk',[(ex-.012,TAB[1],.752),(ex+.03,TAB[1],.752),(TAB[0]+.07,TAB[1],.77),(TAB[0]+.085,TAB[1],.88),(TAB[0]+.03,TAB[1],TAB[2]),(TAB[0]+.008,TAB[1],TAB[2])],.0065,al,None,16,res=16); box('clamp',(.05,.05,.034),(ex-.004,TAB[1],.737),al,None,.005); bz=mat('bezel','07090F',.08,0,1); box('bezel',(.002,.277,.177),(.0045,0,.0925),bz,st,.0009)
+    room(); furniture(); arm(); person('shosho'); dust(); al=mat('alu','2A2E38',.35,.7); st=empty('tab',None,TAB); st.rotation_euler=(0,-math.atan2(EYES[2]-TAB[2],math.dist(EYES[:2],TAB[:2])),math.atan2(EYES[1]-TAB[1],EYES[0]-TAB[0])); st=empty('tab_l',st,(0,0,-.0925)); box('tablet',(.009,.285,.185),(0,0,.0925),al,st,.004); box('grip',(.012,.06,.05),(-.009,0,.0925),al,st,.004)
+    tube('stalk',[(.42,.322,.753),(.44,.39,.751),(.425,.50,.757),(.355,.505,.79),(.318,.456,.835),(.303,.426,.856)],.0065,al,None,16,res=16); box('clamp',(.05,.05,.034),(.42,.324,.737),al,None,.005); bz=mat('bezel','07090F',.08,0,1); box('bezel',(.002,.277,.177),(.0045,0,.0925),bz,st,.0009)
     m=bpy.data.materials.new('screen'); m.use_nodes=True; N,L=nodes(m); im=N.new('ShaderNodeTexImage'); Z.im=bpy.data.images.new('app',8,8); im.image=Z.im; Z.imn=im; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Roughness'].default_value=.12; b.inputs['Emission Strength'].default_value=1.5; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=1.22; gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.28; L.new(im.outputs[0],hs.inputs['Color']); L.new(hs.outputs[0],gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); me=grid([(.0062,-.1305,.0109),(.0062,.1305,.0109),(.0062,.1305,.1741),(.0062,-.1305,.1741)],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[k],'uv',v) for k,v in enumerate([(0,0),(1,0),(1,1),(0,1)])]; Z.scr=obj('screen',me,st,(0,0,0),m,False)
     B=empty('btn',None,BTN); lathe('btn_b',[(0,0),(.058,0),(.06,.004),(.056,.016),(.047,.019),(.046,.012),(0,.012)],mat('btnb',COL['cobalt'],.22,0,1),B); Z.dm=mat('btnd',COL['tomato'],.18,0,1,.0001); Z.btn=lathe('btn_d',[(0,.031),(.012,.0305),(.026,.0285),(.037,.0245),(.043,.018),(.0435,.010),(0,.010)][::-1],Z.dm,B); torus('btn_r',.0475,.002,mat('btr',COL['brass'],.2,.95),B,(0,0,.0185)); Z.bt=B; tube('wire',[(.03,.05,.006),(.05,.12,.004),(.12,.148,.004),(.21,.148,.004),(.262,.12,.004),(.266,.0,.004),(.262,-.16,.004)],.0022,mat('cable','14213D',.5),B)
     m,k=glowmat('pulse','FFD27A',0,.01,1); Z.pk=k; Z.pulse=torus('pulse',.062,.0016,m,B,(0,0,.004)); Z.pulse.visible_shadow=False; upd(); steam(None,spout(),.03,.2,1.0)
 def press(t): return max((1-abs((t-p)/.16)) if abs(t-p)<.16 else 0 for p in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']))
-OVER=((-.40,.42,1.42),(-.36,.40,1.40),(.55,.06,.88),(.58,.05,.89),38); SIDE=((1.10,1.80,1.42),(1.02,1.68,1.38),(.36,.04,.96),(.33,.03,.97),42) # camera from, to; target from, to; lens
+POV=((.13,.02,1.265),(.14,.03,1.25),(.33,.33,.80),(.33,.32,.805),30); SIDE=((1.66,1.41,1.42),(1.54,1.30,1.38),(.34,.07,.965),(.32,.05,.975),42) # camera from, to; target from, to; lens
 def f_switch(t):
     fr=int(round(t*FPS)); p=next((x for x in(os.path.join(APP,f'{fr:04d}.{e}') for e in('webp','png')) if os.path.exists(x)),None)
     if p: old=Z.imn.image; Z.imn.image=bpy.data.images.load(p); bpy.data.images.remove(old)
     play(RUN['stop'],max(0,t-PR['go'])); q=ease(press(t)*1.4); Z.btn.location.z=-.0075*q; Z.dm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.02+1.6*q; since=min([t-x for x in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']) if t>=x] or [9]); s=1+.75*out3(since/.45); Z.pulse.scale=(s,s,1); Z.pk.inputs[1].default_value=0; Z.pk.inputs[2].default_value=3.2*(1-min(1,since/.45))**1.5
     upd(); btn=Z.bt.matrix_world.translation
-    if t<PR['go']+.1: a=ease(t/5.6); scr=Vector(TAB); shoot(mixv(OVER[0],OVER[1],a),mixv(OVER[2],OVER[3],a),OVER[4],scr,4.5,t,.8) # over her shoulder; the cut comes on the press
+    if t<PR['go']+.1: a=ease(t/5.6); shoot(mixv(POV[0],POV[1],a),mixv(POV[2],POV[3],a),POV[4],Vector(TAB),5.6,t,.8) # what she sees; the cut comes on the press
     else: a=ease((t-PR['go'])/5.2); shoot(mixv(SIDE[0],SIDE[1],a),mixv(SIDE[2],SIDE[3],a),SIDE[4],mixv(tipw(),LIP['shosho'],.2),5.0,t,.8)
     dust_at(t+60); steam_at(t+60)
     for i,(y,z) in enumerate(((-.1305,.0109),(.1305,.0109),(.1305,.1741),(-.1305,.1741))): track(f's{i}',Z.scr.matrix_world@Vector((.0062,y,z)),fr)
