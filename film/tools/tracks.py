@@ -1,7 +1,7 @@
 """Feeds the HyperFrames film with what the 3D shots know.
 
   python film/tools/tracks.py                    real tracks from film/hf/assets/3d/*-track.json -> film/hf/assets/tracks.js
-  python film/tools/tracks.py --clips            the same, and every shot shows film/hf/assets/3d/<shot>.mp4 (needs ffmpeg for the cut stills)
+  python film/tools/tracks.py --clips            the same, and every shot that has film/hf/assets/3d/<shot>.mp4 shows it (needs ffmpeg for the cut stills)
   python film/tools/tracks.py --plates           go back to the small still pictures in film/hf/assets/plates
   python film/tools/tracks.py --standin <folder> tracks from another folder, marked as stand-ins inside the file
 
@@ -61,15 +61,13 @@ def picture_block(shot, dur, mode):
                              f'data-duration="{round(edges[i + 1] - edges[i], 3)}" data-track-index="0" {grade}>' for i, (_, n) in enumerate(stills))
 
 
-def edge_stills(shots, mode):
+def edge_stills(shots, has_clip):
     for shot, end in EDGES:
         dst = PLATES / f"edge-{shot}-{end}.jpg"
-        if mode == "clips":
-            src = CLIPS / f"{shot}.mp4"
-            n = shots[shot]
-            f = 0 if end == "first" else n - 1
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf",
-                            f"select=eq(n\\,{f}),scale=out_color_matrix=bt601:out_range=pc", "-frames:v", "1", "-q:v", "2", str(dst)], check=True)
+        if has_clip[shot]:
+            f = 0 if end == "first" else shots[shot] - 1
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(CLIPS / f"{shot}.mp4"), "-vf",
+                            f"select=eq(n\\,{f}),scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc", "-frames:v", "1", "-q:v", "2", str(dst)], check=True)
         else:
             stills = sorted(PLATES.glob(f"{shot}-[0-9]*.jpg"), key=lambda p: int(p.stem.split("-")[1]))
             shutil.copy(stills[0] if end == "first" else stills[-1], dst)
@@ -80,8 +78,9 @@ def edge_stills(shots, mode):
             tall = Image.new("RGB", (w, h * 3))
             for k, part in enumerate([im.transpose(Image.FLIP_TOP_BOTTOM), im, im.transpose(Image.FLIP_TOP_BOTTOM)]):
                 tall.paste(part, (0, h * k))
-            small = tall.resize((w, 3 * 9), Image.BOX).resize((w, h * 3), Image.BICUBIC)
-            Image.blend(small, tall.resize((w, 3 * 27), Image.BOX).resize((w, h * 3), Image.BICUBIC), 0.45).crop((0, h, w, 2 * h + round(h * 240 / 1080)) if end == "last" else (0, h - round(h * 240 / 1080), w, 2 * h)).save(PLATES / f"edge-{shot}-{end}-fall.jpg", quality=88)
+            soft = [tall.resize((w, 3 * k), Image.BOX).resize((w, h * 3), Image.BICUBIC) for k in (9, 27)]
+            more = round(h * 240 / 1080)  # a little extra where the two falling pictures meet, so they can melt together
+            Image.blend(*soft, 0.45).crop((0, h, w, 2 * h + more) if end == "last" else (0, h - more, w, 2 * h)).save(PLATES / f"edge-{shot}-{end}-fall.jpg", quality=88)
 
 
 def main():
@@ -119,26 +118,19 @@ def main():
     OUT.write_text(head + "window.MK = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8", newline="\n")
     print(OUT.relative_to(ROOT), f"{OUT.stat().st_size // 1024} KB;", "stand-ins: " + ", ".join(stand) if stand else "all tracks are real")
 
-    mode = "clips" if a.clips else "plates" if a.plates else None
-    if mode:
-        if mode == "clips":
-            missing = [s for s in shots if not (CLIPS / f"{s}.mp4").exists()]
-            if missing:
-                sys.exit("these clips are not in film/hf/assets/3d yet: " + ", ".join(missing))
-        edge_stills(shots, mode)
-        for s in T["shots"]:
-            f = HF / "compositions" / f"{s['id']}.html"
-            if not f.exists():
-                continue
-            t = f.read_text(encoding="utf-8")
-            block = picture_block(s["id"], round(s["end"] - s["start"], 6), mode)
-            t = re.sub(r"(<!-- picture:start -->).*?(<!-- picture:end -->)", lambda m: f"{m.group(1)}\n        {block}\n        {m.group(2)}", t, flags=re.S)
-            f.write_text(t, encoding="utf-8", newline="\n")
-        f = HF / "compositions" / "cuts.html"
-        if f.exists():
-            g = json.dumps(json.load(open(HF / "grade.json", encoding="utf-8")), separators=(",", ":"))
-            f.write_text(re.sub(r"data-color-grading='[^']*'", lambda m: f"data-color-grading='{g}'", f.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-        print("every shot now shows its", "clip" if mode == "clips" else "still pictures")
+    if not (a.clips or a.plates):
+        return
+    has_clip = {s: a.clips and (CLIPS / f"{s}.mp4").exists() for s in shots}
+    edge_stills(shots, has_clip)
+    for s in T["shots"]:
+        f = HF / "compositions" / f"{s['id']}.html"
+        block = picture_block(s["id"], round(s["end"] - s["start"], 6), "clips" if has_clip[s["id"]] else "plates")
+        t = re.sub(r"(<!-- picture:start -->).*?(<!-- picture:end -->)", lambda m: f"{m.group(1)}\n        {block}\n        {m.group(2)}", f.read_text(encoding="utf-8"), flags=re.S)
+        f.write_text(t, encoding="utf-8", newline="\n")
+    f = HF / "compositions" / "cuts.html"
+    g = json.dumps(json.load(open(HF / "grade.json", encoding="utf-8")), separators=(",", ":"))
+    f.write_text(re.sub(r"data-color-grading='[^']*'", lambda m: f"data-color-grading='{g}'", f.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    print("clips:", ", ".join(s for s in shots if has_clip[s]) or "none", "| still pictures:", ", ".join(s for s in shots if not has_clip[s]) or "none")
 
 
 main()

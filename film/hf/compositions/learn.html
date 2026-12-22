@@ -58,14 +58,14 @@
           tl.to(["#learn-k0", "#learn-k1", "#learn-k2", "#learn-key", "#learn-n", "#learn-tries"], { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power1.in" }, GO);
           gsap.utils.toArray("#learn-win .w").forEach((w, i) => { gsap.set(w, { opacity: 0 }); tl.fromTo(w, { opacity: 0, filter: "blur(14px)", scale: 1.16 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.3, ease: "power3.out" }, 12.52 + i * 0.1); });
           scene("learn", {
-            canvas: "learn-draw", blur: [[GO, 13.0, 12]],
+            canvas: "learn-draw", blur: [[GO, 13.0, 8]],
             dom(t) { const n = shown(t); el("learn-n").textContent = fmt(Math.max(1, n)); sums.forEach((s, k) => { el("learn-c" + k).textContent = fmt(s[n]); }); el("learn-win").style.transform = `translateY(${Mk.cam("learn", t).y.toFixed(1)}px)`; },
             draw(t, x) {
               drops.forEach((list, k) => {
-                const on = E.out3(ramp(t, IN[k] - 0.05, IN[k] + 0.3)), go = t - GO; if (on <= 0 || go > 0.9) return;
+                const on = E.out3(ramp(t, IN[k] - 0.05, IN[k] + 0.3)), go = t - GO; if (on <= 0 || go > 0.9) return; const cut = go > 0.4;
                 const named = NAMED.findIndex(([a, b]) => t >= a && t < b), dim = named < 0 || named === k ? 1 : 0.55, hit = list.reduce((s, a) => s + (t > a && t < a + 0.6 ? ring(t - a, 7, 9) : 0), 0);
-                const bot = lerp(TOP, END, on) + clamp(hit, -2, 2) * 2.4, sway = 5 * Math.sin(t * 0.9 + k * 1.7) * on, y0 = go < 0 ? TOP : lerp(TOP, -120, E.in2(go / 0.35)), y1 = go < 0 ? bot : lerp(bot, 120, E.in2(go / 0.42));
-                const line = hang(X[k], y0, X[k] + sway, y1, 0, sway * 0.7, 24); thread(x, line, { w: 3, alpha: dim });
+                const bot = lerp(TOP, END, on) + clamp(hit, -2, 2) * 2.4, sway = 5 * Math.sin(t * 0.9 + k * 1.7) * on, y0 = go < 0 ? TOP : lerp(TOP, -120, E.in2(go / 0.35)), y1 = go < 0 ? bot : lerp(bot, -100, E.in2(go / 0.4));
+                const line = hang(X[k], y0, X[k] + sway, y1, 0, sway * 0.7, 24); if (!cut) thread(x, line, { w: 3, alpha: dim });
                 if (go < 0) bead(x, X[k] + sway, bot, 9, "cream", Math.PI / 2, { cord: 0, alpha: dim * on });
                 for (let j = 0; j < list.length; j++) { // they fall, stack up from the knot, and at the end run off it
                   const a = list[j], u = ramp(t, a - 0.24, a), slot = bot - 16 - j * R * 2; if (u <= 0) continue;

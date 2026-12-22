@@ -16,7 +16,7 @@
         #end-tag { left: 1060px; top: 516px; font-size: 57px; }
         #end-url { left: 1062px; top: 606px; font-size: 48px; font-weight: 700; color: var(--mustard); }
         #end-s1 { left: 1062px; top: 706px; width: 800px; font-size: 34px; white-space: normal; text-wrap: balance; }
-        #end-s2 { left: 1062px; top: 806px; width: 800px; font-size: 34px; white-space: normal; }
+        #end-s2 { left: 1062px; top: 806px; width: 800px; font-size: 34px; white-space: normal; text-wrap: balance; }
       </style>
       <div id="root" data-composition-id="end" data-start="0" data-width="1920" data-height="1080" data-duration="11.833334">
         <div id="end-world" class="world">
@@ -56,7 +56,7 @@
           gsap.set(["#end-url", "#end-s1", "#end-s2"], { opacity: 0 }); tl.fromTo("#end-url", { opacity: 0, clipPath: "inset(-20% 100% -40% -2%)" }, { opacity: 1, clipPath: "inset(-20% -4% -40% -2%)", duration: 0.4, ease: "power2.out" }, 8.7);
           tl.fromTo("#end-s1", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7.3).fromTo("#end-s2", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7.42);
           scene("end", {
-            canvas: "end-draw", blur: [[OFF, 4.75], [6.6, 7.6, 18]],
+            canvas: "end-draw", blur: [[OFF, 4.75], [6.6, 7.4, 16]],
             draw(t, x) {
               if (t < OFF + 0.7) M.forEach((m, k) => {
                 const A = pt("end", m.a, t), B = pt("end", m.b, t); if (!A || !B || t < m.at - 0.1) return;

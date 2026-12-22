@@ -201,17 +201,22 @@
   const fmt = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 
   // ---------- frames
-  const scenes = [], SH = 0.5 / FPS;
-  let tmp = null, ready = false;
+  const scenes = [], bufs = [];
+  let ready = false;
   function paint(s, local) {
     const c = document.getElementById(s.canvas), x = c && (c._x || (c._x = c.getContext("2d")));
     if (x) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, c.width, c.height); }
     const w = document.getElementById(s.id + "-world"); if (w) { const k = cam(s.id, local); w.style.transform = k.s === 1 && !k.y ? "none" : `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scale(${k.s.toFixed(5)})`; }
     if (s.dom) s.dom(local); if (!s.draw || !x) return;
     const fast = (s.blur || []).find(([a, b]) => local >= a && local <= b); if (!fast) return s.draw(local, x);
-    if (!tmp) { tmp = document.createElement("canvas"); tmp.width = 1920; tmp.height = 1080; } const y = tmp._x || (tmp._x = tmp.getContext("2d")), N = fast[2] || 10; // a real half-frame shutter, for the few moments that move fast
-    for (let i = 0; i < N; i++) { y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = "source-over"; y.clearRect(0, 0, 1920, 1080); s.draw(local + ((i + 0.5) / N - 0.5) * SH, y); x.globalCompositeOperation = "lighter"; x.globalAlpha = 1 / N; x.drawImage(tmp, 0, 0); }
-    x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+    // A real shutter for the few moments that move fast: the frame is the average of 2, 4, 8, 16 or 32 moments inside it,
+    // halved pair by pair so that soft shadows stay smooth.
+    const levels = Math.round(Math.log2(fast[2] || 8)), open = (fast[3] || 0.5) / FPS;
+    const buf = (n) => { if (!bufs[n]) { const b = document.createElement("canvas"); b.width = 1920; b.height = 1080; bufs[n] = b.getContext("2d"); } return bufs[n]; };
+    const clear = (y) => { y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = "source-over"; y.clearRect(0, 0, 1920, 1080); };
+    const mix = (n, from, to) => { const y = buf(n); clear(y); if (n === 0) return s.draw(local + ((from + to) / 2) * open, y); const m = (from + to) / 2;
+      [[from, m], [m, to]].forEach(([p, q]) => { mix(n - 1, p, q); y.globalCompositeOperation = "lighter"; y.globalAlpha = 0.5; y.drawImage(buf(n - 1).canvas, 0, 0); }); };
+    mix(levels, -0.5, 0.5); x.drawImage(buf(levels).canvas, 0, 0);
   }
   function render(time) { for (const s of scenes) { const l = time - s.start, on = l >= -1e-4 && l <= s.dur + 1e-4; if (on || s.was !== false) { if (on) paint(s, l); s.was = on; } } }
   const fonts = document.fonts.load('800 200px "Bricolage Grotesque"', "Mkono").then(() => { ready = true; enamel("Mkono", 210); render(window.__hfThreeTime || 0); });

@@ -38,7 +38,7 @@
           tl.fromTo("#test-fall", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 5.1).to("#test-fall", { opacity: 0, duration: 0.4 }, 7.9);
           const say = [5.38, 5.56, 5.74, 5.92, 6.16];
           gsap.utils.toArray("#test-a .w").forEach((w, i) => { const t = say[i]; gsap.set(w, { opacity: 0 }); tl.set(w, { opacity: 1 }, t - 0.17);
-            tl.fromTo(w, { y: -330 }, { y: 0, duration: 0.17, ease: "power2.in" }, t - 0.17).to(w, { scaleY: 0.86, scaleX: 1.05, transformOrigin: "50% 100%", duration: 0.04, ease: "power1.out" }, t).to(w, { scaleY: 1, scaleX: 1, duration: 0.16, ease: "back.out(2.4)" }, t + 0.04); });
+            tl.fromTo(w, { y: -170 }, { y: 0, duration: 0.17, ease: "power2.in" }, t - 0.17).to(w, { scaleY: 0.86, scaleX: 1.05, transformOrigin: "50% 100%", duration: 0.04, ease: "power1.out" }, t).to(w, { scaleY: 1, scaleX: 1, duration: 0.16, ease: "back.out(2.4)" }, t + 0.04); });
           tl.to("#test-a", { opacity: 0, y: 46, duration: 0.22, ease: "power2.in" }, 8.02);
           tl.fromTo("#test-fall2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 8.6).to("#test-fall2", { opacity: 0, duration: 0.25 }, D - 0.4);
           gsap.set(["#test-n", "#test-of"], { opacity: 0 });
@@ -53,13 +53,13 @@
             return { u, gap, p: path(P.map((q, i) => { const s = i / n; return [q[0] - m[0] + tx + push * s * s, q[1] - m[1] + ty]; })) };
           };
           scene("test", {
-            canvas: "test-draw", blur: [[CURL, DONE, 14]],
+            canvas: "test-draw", blur: [[CURL, DONE, 16]],
             draw(t, x) {
               if (t > HAND) return; // the ring now belongs to the cut
               const on = E.out5(ramp(t, 2.42, 2.8)); if (on <= 0) return;
               const S = Mk.strand(t), up = (1 - on) * -760, top = S.p.at(0);
               x.save(); x.translate(0, up);
-              if (S.u < 1) thread(x, hang(SX + 24, -60, top.x, top.y, 0, 0, 12), { w: 4, alpha: 1 - ramp(S.u, 0.0, 0.25) });
+              if (S.u < 1) thread(x, hang(top.x, -60, top.x, top.y, 0, 0, 12), { w: 4, alpha: 1 - ramp(S.u, 0.0, 0.25) });
               thread(x, S.p, { w: 4 }); if (S.u < 0.02) { const e = S.p.at(S.p.len); bead(x, e.x, e.y + 6, 9, "cream", Math.PI / 2, { cord: 0 }); }
               x.restore();
               let knock = 0; for (let i = 0; i < N; i++) { const a = pick(i) + 0.4; if (t > a && t < a + 0.5) knock += ring(t - a, 8, 12); }

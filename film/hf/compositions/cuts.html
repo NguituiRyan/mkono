@@ -5,6 +5,7 @@
     <template>
       <style>
         #root { position: absolute; inset: 0; overflow: hidden; }
+        #cuts-draw { z-index: 5; }
         .hold { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
         #cut-fall-a { inset: 0 0 -240px 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 240px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 240px), transparent); }
         #cut-fall-b { inset: -240px 0 0 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 240px); mask-image: linear-gradient(to bottom, transparent, #000 240px); }
@@ -40,18 +41,18 @@
           const glow = (x, horiz, p, k) => { // a tube of light: white core, warm edge, and its spill on both pictures
             x.save(); x.globalCompositeOperation = "lighter"; [[560, "255,214,150", 0.2], [190, "255,232,190", 0.34], [60, "255,246,224", 0.9]].forEach(([w, c, a]) => { const g = horiz ? x.createLinearGradient(0, p - w, 0, p + w) : x.createLinearGradient(p - w, 0, p + w, 0); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.5, `rgba(${c},${a * k})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; horiz ? x.fillRect(0, p - w, 1920, 2 * w) : x.fillRect(p - w, 0, 2 * w, 1080); }); x.globalCompositeOperation = "source-over"; const g = horiz ? x.createLinearGradient(0, p - 17, 0, p + 17) : x.createLinearGradient(p - 17, 0, p + 17, 0); g.addColorStop(0, "rgba(255,250,236,0)"); g.addColorStop(0.3, "rgba(255,253,246,1)"); g.addColorStop(0.7, "rgba(255,253,246,1)"); g.addColorStop(1, "rgba(255,250,236,0)"); x.fillStyle = g; horiz ? x.fillRect(0, p - 17, 1920, 34) : x.fillRect(p - 17, 0, 34, 1080); x.restore(); };
           scene("cuts", {
-            canvas: "cuts-draw", start: 0, dur: D, blur: [[NA, NB, 30], [FALL, LAND, 12], [RA, RB, 26]],
+            canvas: "cuts-draw", start: 0, dur: D, blur: [[NA, NB, 16, 0.36], [FALL, LAND, 8], [RA, RB, 32]],
             dom(g) {
               const c1 = C.learn[0], n = g >= NA && g < NB, V = n ? veil(g) : 0; show("night", n && g < c1, n ? poly([...V, [2300, 1140], [2300, -60]]) : undefined); show("day", n && g >= c1, n ? poly([...V, [-900, 1140], [-900, -60]]) : undefined);
               const c2 = C.test[0], a = c2 - 0.25, b = c2 + 0.27, f = g >= a && g < b, Y = f ? drop(g) : 0, v = f ? Math.abs(drop(g + 0.017) - drop(g - 0.017)) / 0.034 : 0, k = clamp((v - 0.35) / 1.6);
               show("fall-a", f); show("fall-b", f); if (f) { const A = el("cut-fall-a"), B = el("cut-fall-b"); A.style.transform = `translateY(${(-1080 * Y).toFixed(1)}px)`; B.style.transform = `translateY(${(1080 * (1 - Y)).toFixed(1)}px)`; A.style.zIndex = g < c2 ? 0 : 2; B.style.zIndex = 1; A.style.opacity = g < c2 ? k : 1; B.style.opacity = g < c2 ? 1 : k; }
               const c3 = C.sit[0], r = g >= RA && g < RB, I = r ? iris(g) : 0, ring14 = r ? Array.from({ length: 73 }, (_, i) => [I.x + I.R * Math.cos((i / 72) * TAU), I.y + I.R * Math.sin((i / 72) * TAU)]) : 0;
-              show("morning", r && g < c3, r ? poly(ring14) : undefined); show("cup", r && g >= c3, r ? poly([[-10, -10], [1930, -10], [1930, 1090], [-10, 1090], [-10, I.y], ...ring14.map((_, i) => ring14[(36 + i) % 72]), [-10, I.y]]) : undefined);
+              show("morning", r && g < c3, r ? poly(ring14) : undefined); show("cup", r && g >= c3, r ? poly([[-10, -10], [1930, -10], [1930, 1090], [-10, 1090], [-10, I.y], ...ring14.map((_, i) => ring14[(36 + i) % 72]), [-10, I.y]]).replace("polygon(", "polygon(evenodd,") : undefined);
               const s = g >= SA && g < SB, X = s ? sweep(g, SA, SB, 2100, -180) : 0; show("designs", s && g < C.made[0], s ? `inset(0 0 0 ${clamp(X, 0, 1920)}px)` : undefined); show("profile", s && g >= C.made[0], s ? `inset(0 ${1920 - clamp(X, 0, 1920)}px 0 0)` : undefined);
               const u = g >= UA && g < UB, W = u ? sweep(g, UA, UB, 1240, -160) : 0; show("light", u && g < C.end[0], u ? `inset(${clamp(W, 0, 1080)}px 0 0 0)` : undefined); show("models", u && g >= C.end[0], u ? `inset(0 0 ${1080 - clamp(W, 0, 1080)}px 0)` : undefined);
             },
             draw(g, x) {
-              if (g >= NA && g < NB) { const p = path(veil(g)), r = 33; x.save(); x.globalAlpha = 0.5; const X = nightX(g), sh = x.createLinearGradient(X - 190, 0, X + 60, 0); sh.addColorStop(0, "rgba(12,18,36,0)"); sh.addColorStop(0.75, "rgba(12,18,36,.8)"); sh.addColorStop(1, "rgba(12,18,36,0)"); x.fillStyle = sh; x.fillRect(X - 190, 0, 250, 1080); x.restore(); thread(x, p, { w: 6 }); for (let i = 0; i * r * 2.01 < p.len; i++) { const q = p.at(i * r * 2.01 + 10); bead(x, q.x, q.y, r, ORDER[i % 5], q.a, { w: 6 }); } }
+              if (g >= NA && g < NB) { const p = path(veil(g)), r = 39; x.save(); x.globalAlpha = 0.5; const X = nightX(g), sh = x.createLinearGradient(X - 190, 0, X + 60, 0); sh.addColorStop(0, "rgba(12,18,36,0)"); sh.addColorStop(0.75, "rgba(12,18,36,.8)"); sh.addColorStop(1, "rgba(12,18,36,0)"); x.fillStyle = sh; x.fillRect(X - 190, 0, 250, 1080); x.restore(); thread(x, p, { w: 7 }); for (let i = 0; i * r * 2.01 < p.len; i++) { const q = p.at(i * r * 2.01 + 10); bead(x, q.x, q.y, r, ORDER[i % 5], q.a, { w: 7 }); } }
               if (g >= FALL && g < LAND + 0.2) {
                 const q = pt("learn", "lip", Mk.FALL), z = pt("test", "b13", g - C.test[0]); if (q && z) { const u = ramp(g, FALL, LAND), k = u * u, R = 26.5 / z.z, after = g - LAND, hop = after > 0 ? -16 * Math.abs(ring(after, 5, 16)) : 0;
                   const o = { cord: 0, hole: 0, alpha: 1 - ramp(after, 0.08, 0.2), shadow: 1 - u }; bead(x, lerp(q.x, z.x, E.io(u)), lerp(q.y, z.y, k) + hop, lerp(15, R, Math.pow(u, 2.2)), "mustard", 0.6, Object.assign({ mode: "lamp", glow: 0.7 * (1 - u) }, o)); if (u > 0.3) bead(x, lerp(q.x, z.x, E.io(u)), lerp(q.y, z.y, k) + hop, lerp(15, R, Math.pow(u, 2.2)), "mustard", 0.6, Object.assign({}, o, { shadow: 0, alpha: o.alpha * ramp(u, 0.3, 0.9) })); } }

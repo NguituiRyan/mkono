@@ -71,7 +71,7 @@
                 for (let k = 0; k < g.n; k++) {
                   const at = g.on + 0.05 + k * 0.055, u = ramp(t, at - 0.2, at), slot = 26 + k * r * 2.02; if (u <= 0) continue;
                   const d = lerp(full.len, slot, E.in2(u) * 0.35 + u * 0.65) + 3 * ring(t - at, 9, 14), p = full.at(d), f = Math.max(0, go - (g.n - k) * 0.012);
-                  bead(x, p.x + f * (30 + k * 9), p.y + 1700 * f * f, r, ORDER[(k + i) % 5], p.a + f * 9, { w: 4, alpha: 1 });
+                  bead(x, p.x + f * (30 + k * 9), p.y + 3800 * f * f, r, ORDER[(k + i) % 5], p.a + f * 9, { w: 4, alpha: 1 });
                 }
               });
               // Baraka's name hangs from his shoulder: a fixed step from his lips, scaled by how near he is
