@@ -1,0 +1,41 @@
+# Where the callout points are in every frame, for all nine shots, without rendering a picture (one job, a few minutes).
+# Start it by pushing a change to film/hf.tracks.json on the `film` branch. Artifact: tracks/<shot>-track.json
+name: film-tracks
+on:
+  push:
+    branches: [film]
+    paths: [film/hf.tracks.json]
+permissions:
+  contents: read
+jobs:
+  tracks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/blender
+          key: blender-5.0.1-linux-x64
+          fail-on-cache-miss: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 >/dev/null
+      - name: Points
+        run: |
+          mkdir -p out
+          python3 - <<'P' > jobs.txt
+          import json
+          c = json.load(open('film/hf.tracks.json')); T = json.load(open('film/data/timeline.json'))
+          for s in T['shots']:
+              if s['id'] in c.get('shots', [x['id'] for x in T['shots']]): print(s['id'], round((s['end'] - s['start']) * 30))
+          P
+          one() {
+            S=$1; N=$2; mkdir -p "work/$S"; cd "work/$S"
+            export PART=$(python3 -c "import json,sys;print(json.dumps({'s':{'engine':'CYCLES','points':True,'list':list(range(int(sys.argv[1]))),'scale':10,'samples':1,'width':1440,'height':810,'smooth':1}}))" "$N")
+            ~/blender/blender -b --factory-startup --python-exit-code 1 -P "$GITHUB_WORKSPACE/blender/film.py" -- "$S" > log.txt 2>&1 || tail -20 log.txt
+            python3 -c "import json,glob,os,sys;json.dump({str(int(os.path.basename(f)[:-5])):json.load(open(f)) for f in sorted(glob.glob('frames/*.json'))},open('$GITHUB_WORKSPACE/out/$S-track.json','w'))"
+            echo "$S $(ls frames | wc -l) of $N"
+          }
+          export -f one; xargs -P 3 -L 1 bash -c 'one "$0" "$1"' < jobs.txt
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: tracks, path: out, retention-days: 14 }
