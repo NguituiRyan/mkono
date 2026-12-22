@@ -97,7 +97,7 @@ def arm():
     Z.straw=tube('straw',[(-.25*x,-.25*y,.008),(.02*x,.02*y,.06),(.12*x,.12*y,.105),(.24*x,.24*y,.125),(.55*x,.55*y,.135),(x,y,z)],.0034,mat('straw',COL['tomato'],.28,0,.5),Z.cup,16,res=14)
     Z.beads=[ball(f'bead{i}',.0085,mat(f'bd{i}',COL[['tomato','cream','cobalt','mustard','leaf'][i%5]],.12,0,1),None,(0,0,-9)) for i in range(14)]
 def pose(q,sl=(0,0)):
-    Z.yaw.rotation_euler.z=q[0]; Z.up.rotation_euler.y=q[1]; Z.fo.rotation_euler.y=q[2]; Z.ha.rotation_euler.y=q[3]; c=lambda v,a:max(-a,min(a,v)); Z.tea.rotation_euler=(c(-sl[1],.5),c(sl[0]-math.tan(c(q[1]+q[2]+q[3],1.2)),.5),0)
+    Z.yaw.rotation_euler.z=q[0]; Z.up.rotation_euler.y=q[1]; Z.fo.rotation_euler.y=q[2]; Z.ha.rotation_euler.y=q[3]; c=lambda v,a:max(-a,min(a,v)); Z.tea.rotation_euler=(c(-math.atan(sl[1]),.5),c(math.atan(sl[0]),.5),0) # needs recordings made after 22 Dec, whose lean is measured from the cup
 def at(track,t,n,fps): # a recorded track, read between samples
     a=Z.__dict__.setdefault('_c',{}); k=id(track); a.setdefault(k,np.array(track,float).reshape(-1,n)); v=a[k]; f=min(max(t*fps,0),len(v)-1.001); i=int(f); return v[i]*(1-f+i)+v[i+1]*(f-i)
 def play(rec,t,fps=30): pose(at(rec['q'],t,4,fps),at(rec['sl'],t,2,fps) if 'sl' in rec else (0,0))
