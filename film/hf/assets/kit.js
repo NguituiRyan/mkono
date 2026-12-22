@@ -172,8 +172,8 @@
     return { x: lerp(p[0], q[0], w), y: lerp(p[1], q[1], w), z: lerp(p[2], q[2], w) };
   };
   const LEAN = { // the picture leans in on one thing, and the next shot is already that close: [from, point, to, point, scale out, scale in]
-    open: { to: "people", p: "tip", q: "tip", out: 1.3, in: 1.15 }, sit: { to: "switch", p: [960, 470], q: [960, 430], out: 1.12, in: 1.09 }, switch: { to: "lips", p: "lip", q: "lip", out: 1.36, in: 1.13 }, // her lips: the arm has stopped high up, near the top edge
-  }, LIN = 0.36, LOUT = 0.42, WA = 0.25, WB = 0.27, LIPS = { switch: [1183, 328], lips: [1049, 463] }; // where they are at that cut, for a track without them
+    open: { to: "people", p: "tip", q: "tip", out: 1.3, in: 1.15 }, sit: { to: "switch", p: [960, 470], q: [960, 430], out: 1.12, in: 1.09 }, switch: { to: "lips", p: "lip", q: "lip", out: 1.42, in: 1.13 }, // her lips: the arm has stopped high up, near the top edge
+  }, LIN = 0.36, LOUT = 0.42, WA = 0.25, WB = 0.27, LIPS = { switch: [1092, 318], lips: [1049, 463] }; // where they are at that cut, for a track without them
   const at = (shot, p, t) => { const q = Array.isArray(p) ? p : p === "lip" && !raw(shot, p, t) ? LIPS[shot] : null; return (q ? { x: q[0], y: q[1] } : raw(shot, p, t)) || { x: 960, y: 540 }; };
   /** 0 to 1: how far the camera has dropped from the practice down into the cup, at film time g. */
   const drop = (g) => { const c = C.test[0], u = clamp((g - (c - WA)) / (WA + WB)), m = WA / (WA + WB); return u < m ? 0.5 * Math.pow(u / m, 3) : 1 - 0.5 * Math.pow((1 - u) / (1 - m), 3); };

@@ -71,7 +71,7 @@ def key(f0, f1):  # everything a part can show, as one number: the part is made 
 
 
 def stills():
-    at = {"open": [2.5, 6.1, 8.6], "people": [4.2, 8.9, 11.4], "learn": [2.4, 4.1, 9.0, 13.2], "test": [6.6, 9.6], "switch": [3.6, 6.4, 8.9], "made": [6.9, 10.7], "end": [3.4, 10.0]}
+    at = {"open": [2.5, 6.1, 8.6], "people": [4.2, 7.95, 9.15, 11.4], "learn": [2.4, 4.1, 9.0, 13.2], "test": [6.6, 9.6], "switch": [3.6, 6.4, 8.9], "made": [6.9, 10.7], "end": [3.4, 10.0]}
     cuts = [SHOTS[s][0] for s in ("learn", "sit", "lips", "end")]; times = sorted([SHOTS[s][0] + t for s, l in at.items() for t in l] + [c - 0.034 for c in cuts] + [SHOTS["lips"][0]]) if a.stills == "auto" else [float(x) for x in a.stills.split(",")]
     d = OUT / "stills"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); shutil.rmtree(HF / "snapshots", ignore_errors=True); t0 = time.time()
     r = turn([*hyperframes(), "snapshot", "film/hf", "--at", ",".join(f"{round(t * FPS) / FPS:.4f}" for t in times)], a.mb, env=ENV)
