@@ -1,8 +1,3 @@
-{"jobs":1,"file":"blender/film.py","samples":32,"width":1440,"height":810,"scale":67,"scenes":[
-{"name":"open","args":["open"],"stills":[12,100,170]},
-{"name":"people","args":["people"],"stills":[175,221,345]},
-{"name":"learn","args":["learn"],"stills":[60,180,235,425],"transparent":160},
-{"name":"test","args":["test"],"stills":[75,275]},
-{"name":"switch","args":["switch"],"stills":[90,190,245]},
-{"name":"made","args":["made"],"stills":[45,135,190,235,330]},
-{"name":"end","args":["end"],"stills":[90,165,320]}],"note":"looks 2"}
+{"jobs":1,"file":"blender/film.py","samples":20,"width":1600,"height":900,"scale":60,"scenes":[
+{"name":"learn","args":["learn"],"stills":[175,232,300,350,380],"transparent":160,"jobs":2},
+{"name":"switch","args":["switch"],"stills":[40,140,215,240,305],"jobs":2}],"note":"looks 3"}
