@@ -81,7 +81,7 @@ def edge_stills(shots, mode):
             for k, part in enumerate([im.transpose(Image.FLIP_TOP_BOTTOM), im, im.transpose(Image.FLIP_TOP_BOTTOM)]):
                 tall.paste(part, (0, h * k))
             small = tall.resize((w, 3 * 9), Image.BOX).resize((w, h * 3), Image.BICUBIC)
-            Image.blend(small, tall.resize((w, 3 * 27), Image.BOX).resize((w, h * 3), Image.BICUBIC), 0.45).crop((0, h, w, 2 * h)).save(PLATES / f"edge-{shot}-{end}-fall.jpg", quality=88)
+            Image.blend(small, tall.resize((w, 3 * 27), Image.BOX).resize((w, h * 3), Image.BICUBIC), 0.45).crop((0, h, w, 2 * h + round(h * 240 / 1080)) if end == "last" else (0, h - round(h * 240 / 1080), w, 2 * h)).save(PLATES / f"edge-{shot}-{end}-fall.jpg", quality=88)
 
 
 def main():
@@ -116,7 +116,7 @@ def main():
     stand = [s for s, r in real.items() if not r and POINTS[s]]
     head = ("// Written by film/tools/tracks.py. Do not edit by hand.\n" + ("// STAND-IN TRACKS (not from the final clips): " + ", ".join(stand) if stand
             else "// Real tracks for every shot, from the rendered clips.") + "\n")
-    OUT.write_text(head + "window.MK = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
+    OUT.write_text(head + "window.MK = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8", newline="\n")
     print(OUT.relative_to(ROOT), f"{OUT.stat().st_size // 1024} KB;", "stand-ins: " + ", ".join(stand) if stand else "all tracks are real")
 
     mode = "clips" if a.clips else "plates" if a.plates else None

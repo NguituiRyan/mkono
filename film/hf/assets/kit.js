@@ -32,10 +32,10 @@
       const k = soft(0.36 - Math.abs(u), sharp) * soft(0.46 - Math.abs(v), sharp) * (1 - 0.85 * soft(0.028 - Math.abs(u), sharp)) * (1 - 0.85 * soft(0.028 - Math.abs(v), sharp));
       r += 17 * k; g += 16.2 * k; b += 14.6 * k;
     }
-    const s = soft(0.09 - Math.abs(x - 0.86), 0.05) * soft(0.5 - Math.abs(y + 0.05), 0.2) * 1.9;
+    const s = 0.42 * Math.exp(-Math.pow((x - 0.9) / 0.34, 2) - Math.pow((y + 0.1) / 0.6, 2)); // cool light from the far side of the room
     return [r + s * 0.8, g + s * 0.95, b + s * 1.1];
   }
-  const lampOf = (mode) => (mode === "lamp" ? 1 : 0);
+  const lampOf = (mode) => (mode.startsWith("lamp") ? 1 : 0);
 
   // ---------- one bead: a glass ball with a hole through it, lit per pixel, kept as a small picture
   const beads = new Map();
@@ -43,7 +43,7 @@
     const key = color + bin + "/" + size + mode, hit = beads.get(key);
     if (hit) return hit;
     const c = document.createElement("canvas"); c.width = c.height = size;
-    const x = c.getContext("2d"), im = x.createImageData(size, size), D = im.data, base = lin(COL[color] || color), R = size / 2 - 1, lamp = lampOf(mode);
+    const x = c.getContext("2d"), im = x.createImageData(size, size), D = im.data, base = lin(COL[color] || color), R = size / 2 - 1, lamp = 0.62 * lampOf(mode), solid = mode.endsWith("solid");
     const th = (bin / 32) * TAU, ph = 0.52, ax = Math.cos(th) * Math.cos(ph), ay = -Math.sin(th) * Math.cos(ph), az = Math.sin(ph);
     for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
       const u = (i + 0.5 - size / 2) / R, v = -(j + 0.5 - size / 2) / R, rr = u * u + v * v, q = (j * size + i) * 4;
@@ -56,7 +56,7 @@
       let r = base[0] * kr + (1 - sky) * 0.05 * base[0], g = base[1] * kg, b = base[2] * kb;
       const occ = 0.62 + 0.38 * nz; r = r * occ + rf[0] * fr; g = g * occ + rf[1] * fr; b = b * occ + rf[2] * fr;
       const h = u * ax + v * ay + nz * az; // the hole the thread goes into
-      if (h > 0.93) { const k = soft(h - 0.962, 0.012), lip = soft(h - 0.945, 0.012) * (1 - k); r = lerp(r, 0.012, k * 0.9) + lip * 0.1; g = lerp(g, 0.01, k * 0.9) + lip * 0.09; b = lerp(b, 0.012, k * 0.9) + lip * 0.07; }
+      if (h > 0.93 && !solid) { const k = soft(h - 0.962, 0.012), lip = soft(h - 0.945, 0.012) * (1 - k); r = lerp(r, 0.012, k * 0.9) + lip * 0.1; g = lerp(g, 0.01, k * 0.9) + lip * 0.09; b = lerp(b, 0.012, k * 0.9) + lip * 0.07; }
       D[q] = enc(r); D[q + 1] = enc(g); D[q + 2] = enc(b); D[q + 3] = 255 * a;
     }
     x.putImageData(im, 0, 0); beads.set(key, c); return c;
@@ -68,7 +68,7 @@
   /** ang: the direction the thread runs, in radians. */
   function bead(ctx, x, y, r, color, ang = 0, o = {}) {
     const al = o.alpha ?? 1; if (al <= 0.003 || r < 0.4) return;
-    const px = 2 * r, size = px <= 26 ? 48 : px <= 60 ? 96 : px <= 120 ? 192 : px <= 260 ? 320 : 512, bin = ((Math.round((ang / TAU) * 32) % 32) + 32) % 32, mode = o.mode || "";
+    const px = 2 * r, size = px <= 26 ? 48 : px <= 60 ? 96 : px <= 120 ? 192 : px <= 260 ? 320 : 512, bin = ((Math.round((ang / TAU) * 32) % 32) + 32) % 32, mode = (o.mode || "") + (o.hole === 0 ? "solid" : "");
     const was = ctx.globalAlpha;
     if (o.shadow !== 0) { const s = r * 1.55, k = o.shadow ?? 1; ctx.globalAlpha = was * al * 0.8 * k; ctx.drawImage(shadowSprite(), x + r * 0.22 - s, y + r * 0.5 - s, 2 * s, 2 * s); }
     if (o.glow) { const s = r * 4.2; ctx.globalAlpha = was * al * o.glow; const g = ctx.globalCompositeOperation; ctx.globalCompositeOperation = "lighter"; ctx.drawImage(glowSprite(color), x - s, y - s, 2 * s, 2 * s); ctx.globalCompositeOperation = g; }
@@ -136,8 +136,8 @@
         const gx = (Z[k + 1] - Z[k - 1] + 0.5 * (Z[k + 1 - W] - Z[k - 1 - W] + Z[k + 1 + W] - Z[k - 1 + W])) / 4, gy = (Z[k + W] - Z[k - W] + 0.5 * (Z[k + W - 1] - Z[k - W - 1] + Z[k + W + 1] - Z[k - W + 1])) / 4;
         const gxw = (pen + xx) / S / 900 - 0.42, gyw = y / h - 0.5; // the faces are very slightly domed, so the sheen crosses the whole name
         const n = norm([-gx * 0.95 + gxw * 0.18, gy * 0.95 - gyw * 0.26, 1]), nz = n[2], f = clamp(T[k] + 0.5);
-        const kd = Math.max(0, n[0] * WIN[0] + n[1] * WIN[1] + nz * WIN[2]), wr = 0.3 + 0.95 * kd, fr = 0.05 + 0.95 * Math.pow(1 - nz, 4), rf = env(2 * nz * n[0], 2 * nz * n[1], 2 * nz * nz - 1, 0.12), sk = 0.08 * (0.5 - gyw);
-        for (let c3 = 0; c3 < 3; c3++) { const b = lerp(cob[c3] * 1.12, cream[c3] * 1.06, f); A[q + c3] = enc(b * (wr + sk) * (c3 === 2 ? 0.97 : 1) + rf[c3] * fr * 0.8); }
+        const kd = Math.max(0, n[0] * WIN[0] + n[1] * WIN[1] + nz * WIN[2]), wr = 0.3 + 0.95 * kd, fr = 0.05 + 0.95 * Math.pow(1 - nz, 4), rf = env(2 * nz * n[0], 2 * nz * n[1], 2 * nz * nz - 1, 0.12), sk = 0.08 * (0.5 - gyw), q0 = (pen + xx) / S / px - 0.55 * (gyw + 0.5), sheen = 0.17 * Math.min(1, soft(0.21 - Math.abs(q0 - 0.92), 0.02) + soft(0.05 - Math.abs(q0 - 1.24), 0.02) + 0.7 * soft(0.1 - Math.abs(q0 - 2.2), 0.02)) * f * clamp(D[k] / bev - 0.6);
+        for (let c3 = 0; c3 < 3; c3++) { const b = lerp(cob[c3] * 1.12, cream[c3] * 0.93, f); A[q + c3] = enc(b * (wr + sk) * (c3 === 2 ? 0.97 : 1) + rf[c3] * fr * 0.8 + sheen); }
         A[q + 3] = 255 * al;
       }
       for (let k = 0; k < N; k++) { const y = (k / W) | 0, xx = k % W; if (y < 1 || y > h - 2 || xx < 1 || xx > W - 2) A[k * 4 + 3] = 0; }
@@ -208,8 +208,8 @@
     if (x) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, c.width, c.height); }
     const w = document.getElementById(s.id + "-world"); if (w) { const k = cam(s.id, local); w.style.transform = k.s === 1 && !k.y ? "none" : `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scale(${k.s.toFixed(5)})`; }
     if (s.dom) s.dom(local); if (!s.draw || !x) return;
-    if (!(s.blur || []).some(([a, b]) => local >= a && local <= b)) return s.draw(local, x);
-    if (!tmp) { tmp = document.createElement("canvas"); tmp.width = 1920; tmp.height = 1080; } const y = tmp._x || (tmp._x = tmp.getContext("2d")), N = 8; // a real half-frame shutter, for the few moments that move fast
+    const fast = (s.blur || []).find(([a, b]) => local >= a && local <= b); if (!fast) return s.draw(local, x);
+    if (!tmp) { tmp = document.createElement("canvas"); tmp.width = 1920; tmp.height = 1080; } const y = tmp._x || (tmp._x = tmp.getContext("2d")), N = fast[2] || 10; // a real half-frame shutter, for the few moments that move fast
     for (let i = 0; i < N; i++) { y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = "source-over"; y.clearRect(0, 0, 1920, 1080); s.draw(local + ((i + 0.5) / N - 0.5) * SH, y); x.globalCompositeOperation = "lighter"; x.globalAlpha = 1 / N; x.drawImage(tmp, 0, 0); }
     x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
   }

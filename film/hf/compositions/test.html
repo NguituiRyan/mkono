@@ -7,7 +7,7 @@
         #root { position: absolute; inset: 0; overflow: hidden; }
         #test-fall { left: 1080px; top: 470px; width: 1300px; height: 800px; }
         #test-fall2 { left: 1130px; top: 20px; width: 960px; height: 960px; }
-        #test-a { left: 1262px; top: 676px; font-size: 104px; }
+        #test-a { left: 1336px; top: 660px; font-size: 112px; }
         #test-a span.l { display: block; }
         #test-n { left: 1410px; top: 372px; width: 400px; text-align: center; font-size: 210px; }
         #test-of { left: 1410px; top: 566px; width: 400px; text-align: center; font-size: 72px; }
@@ -15,9 +15,9 @@
       <div id="root" data-composition-id="test" data-start="0" data-width="1920" data-height="1080" data-duration="10.366666">
         <div id="test-world" class="world">
         <!-- picture:start -->
-        <img id="test-pic0" class="clip pic" src="assets/plates/test-75.jpg" alt="" data-start="0.0" data-duration="4.083" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
-        <img id="test-pic1" class="clip pic" src="assets/plates/test-170.jpg" alt="" data-start="4.083" data-duration="3.334" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
-        <img id="test-pic2" class="clip pic" src="assets/plates/test-275.jpg" alt="" data-start="7.417" data-duration="2.95" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="test-pic0" class="clip pic" src="assets/plates/test-75.jpg" alt="" data-start="0.0" data-duration="4.083" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.13,"bloomRadius":18}}'>
+        <img id="test-pic1" class="clip pic" src="assets/plates/test-170.jpg" alt="" data-start="4.083" data-duration="3.334" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.13,"bloomRadius":18}}'>
+        <img id="test-pic2" class="clip pic" src="assets/plates/test-275.jpg" alt="" data-start="7.417" data-duration="2.95" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.13,"bloomRadius":18}}'>
         <!-- picture:end -->
         </div>
         <div id="test-fall" class="fall"></div>
@@ -53,7 +53,7 @@
             return { u, gap, p: path(P.map((q, i) => { const s = i / n; return [q[0] - m[0] + tx + push * s * s, q[1] - m[1] + ty]; })) };
           };
           scene("test", {
-            canvas: "test-draw", blur: [[CURL, DONE]],
+            canvas: "test-draw", blur: [[CURL, DONE, 14]],
             draw(t, x) {
               if (t > HAND) return; // the ring now belongs to the cut
               const on = E.out5(ramp(t, 2.42, 2.8)); if (on <= 0) return;
@@ -65,7 +65,7 @@
               let knock = 0; for (let i = 0; i < N; i++) { const a = pick(i) + 0.4; if (t > a && t < a + 0.5) knock += ring(t - a, 8, 12); }
               for (let i = 0; i < N; i++) { // each bead in the cup is counted: its twin jumps out and drops onto the string
                 const a = pick(i), u = ramp(t, a, a + 0.4), slot = S.p.at(S.p.len - S.gap * (i + 0.5)); if (u <= 0) continue;
-                if (u < 1) { const b = pt("test", "b" + i, a), k = E.io(u), rise = Math.sin(Math.PI * Math.min(1, u * 1.02)) * 250, bx = lerp(b.x, slot.x, k), by = lerp(b.y, slot.y, u * u) - rise * (1 - u * 0.4), r = lerp(26.5 / b.z, SR, E.out3(u)); bead(x, bx, by, r, col(i), lerp(0.6, Math.PI / 2, k), { cord: 0, alpha: ramp(u, 0, 0.08) }); }
+                if (u < 1) { const b = pt("test", "b" + i, a), k = E.io(u), rise = Math.sin(Math.PI * Math.min(1, u * 1.02)) * 250, bx = lerp(b.x, slot.x, k), by = lerp(b.y, slot.y, u * u) - rise * (1 - u * 0.4), r = lerp(26.5 / b.z, SR, E.out3(u)); bead(x, bx, by, r, col(i), lerp(0.6, Math.PI / 2, k), { cord: 0, hole: 0, alpha: ramp(u, 0, 0.08) }); }
                 else bead(x, slot.x, slot.y + knock * 2.4 * (S.u ? 0 : 1), lerp(SR, 27, S.u), col(i), slot.a, { w: 4 });
               }
               // and its number sits on the bead itself

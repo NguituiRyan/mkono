@@ -9,11 +9,17 @@ body { margin: 0; background: #0c1224; }
 .draw { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 .t, .s { position: absolute; margin: 0; color: var(--cream); white-space: nowrap; font-kerning: normal; }
 .t { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-stretch: 88%; letter-spacing: -0.028em; line-height: 0.98;
-  text-shadow: 0 2px 2px rgba(12, 18, 36, 0.5), 0 5px 14px rgba(12, 18, 36, 0.5), 0 10px 44px rgba(12, 18, 36, 0.55); }
+}
+/* cut from enamel sheet: a lit top edge, a few pixels of thickness, then the shadow it throws */
+.t, .t .hot {
+  --side: color-mix(in srgb, currentColor 58%, #3a2413);
+  text-shadow: 0 -1px 0 rgba(255, 255, 250, 0.55), 0 1px 0 var(--side), 0 2px 0 var(--side), 0 3px 0 var(--side), 0 4px 1px rgba(12, 18, 36, 0.55), 0 8px 14px rgba(12, 18, 36, 0.45), 0 14px 46px rgba(12, 18, 36, 0.5); }
+.num.small, .kind { text-shadow: 0 1px 2px rgba(12, 18, 36, 0.8), 0 4px 16px rgba(12, 18, 36, 0.7); }
 .s { font-family: "Atkinson Hyperlegible Next", sans-serif; font-weight: 600; letter-spacing: -0.005em; line-height: 1.24;
   text-shadow: 0 1px 2px rgba(12, 18, 36, 0.65), 0 3px 12px rgba(12, 18, 36, 0.55), 0 6px 30px rgba(12, 18, 36, 0.5); }
 .w { display: inline-block; transform-origin: 50% 70%; }
 .hot { color: var(--mustard); }
 .num { font-feature-settings: "tnum" 1; }
 /* the light falling off behind a title: wide, soft, no edge */
-.fall { position: absolute; background: radial-gradient(closest-side, rgba(16, 20, 40, 0.66), rgba(16, 20, 40, 0.5) 38%, rgba(16, 20, 40, 0.2) 70%, rgba(16, 20, 40, 0)); mix-blend-mode: multiply; opacity: 0; }
+.fall { position: absolute; --f: 84, 48, 30; background: radial-gradient(closest-side, rgba(var(--f), 0.8), rgba(var(--f), 0.7) 34%, rgba(var(--f), 0.3) 68%, rgba(var(--f), 0)); mix-blend-mode: multiply; opacity: 0; }
+.fall.cool { --f: 14, 34, 40; }

@@ -36,6 +36,7 @@ jobs:
           mkdir -p looks; cd film/hf
           npx --yes hyperframes@${{ steps.p.outputs.hf }} check --json > ../../looks/check.json || true
           npx --yes hyperframes@${{ steps.p.outputs.hf }} snapshot --at "${{ steps.p.outputs.at }}" || true
-          find . -name "*.png" -newer ../../looks/check.json -exec cp {} ../../looks/ \; ; ls -la ../../looks
+          find . -name "*.png" -newer ../../looks/check.json -exec cp {} ../../looks/ \; ; cd ../../looks
+          for f in *.png; do ffmpeg -y -loglevel error -i "$f" -q:v 2 "${f%.png}.jpg" && rm "$f"; done; ls -la
       - uses: actions/upload-artifact@v4
         with: { name: looks, path: looks, retention-days: 3 }
