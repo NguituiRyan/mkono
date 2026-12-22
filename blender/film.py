@@ -171,7 +171,7 @@ def frame(t): frame_(t); upd(); project()
 if CY: # glowing lines and dust are pictures of light, not lamps
     for m in bpy.data.materials:
         if m.node_tree and any(x.type=='EMISSION' for x in m.node_tree.nodes) and m.name!='sky': m.cycles.emission_sampling='NONE'
-n=int(round((SH[SHOT]['end']-SH[SHOT]['start'])*FPS)); a,b,st=(int(A[1]),int(A[2]),int(A[3]) if len(A)>3 else 1) if len(A)>2 else (0,n-1,1); LIST=[int(x) for x in A[1].split(',')] if len(A)==2 else range(a,b+1,st); OUT=os.environ.get('OUT') or os.path.join(ROOT,'film','out','shots',SHOT); os.makedirs(OUT,exist_ok=True); print('SHOT',SHOT,'frames',n,flush=True)
+n=int(round((SH[SHOT]['end']-SH[SHOT]['start'])*FPS)) if SHOT in SH else 3; a,b,st=(int(A[1]),int(A[2]),int(A[3]) if len(A)>3 else 1) if len(A)>2 else (0,n-1,1); LIST=[int(x) for x in A[1].split(',')] if len(A)==2 else range(a,b+1,st); OUT=os.environ.get('OUT') or os.path.join(ROOT,'film','out','shots',SHOT); os.makedirs(OUT,exist_ok=True); print('SHOT',SHOT,'frames',n,flush=True)
 if PART:
     os.makedirs('frames',exist_ok=True)
     def pre(sc,dg=None): f=sc.frame_current; frame(f/FPS); json.dump({k:v[f] for k,v in TRACK.items() if f in v},open(f'frames/{f:05d}.json','w'))

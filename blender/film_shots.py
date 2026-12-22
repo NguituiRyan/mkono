@@ -174,4 +174,7 @@ def f_end(t):
     for o in Z.extra+Z.st: o.hide_render=k<.75
     Z.kettle.hide_render=False; upd(); u=ease(t/5.6); v=ease((t-a+.1)/2.6); th=math.radians(62-26*u); e1=Vector((.40+1.75*math.cos(th),-.24+1.75*math.sin(th),1.16)); g1=Vector((.40,-.02,1.10)); e2=mixv((1.95,1.0,1.12),(1.86,1.06,1.13),ease((t-6)/6)); g2=Vector((.42,.33,.93)); shoot(e1.lerp(e2,v),g1.lerp(g2,v),46-4*v,Vector((.36,-.26,1.05)).lerp(Vector((.45,-.02,.85)),v),4,t); dust_at(t+80); steam_at(t+80); fr=int(round(t*FPS))
     for nm,e in(('sh',Z.up),('el',Z.fo),('wr',Z.ha),('cup',Z.cup)): track(nm,e.matrix_world.translation,fr)
-SHOTS=dict(open=(b_open,f_open),people=(b_people,f_people),learn=(b_learn,f_learn),test=(b_test,f_test),sit=(b_sit,f_sit),switch=(b_switch,f_switch),lips=(b_lips,f_lips),made=(b_made,f_made),end=(b_end,f_end))
+# ---- thumb: the picture on the video's cover. She is on the right, the words go on the left
+def f_thumb(t):
+    play(RUN['open'],4.07); upd(); tip=tipw(); v=[((1.02,.66,1.17),(.175,-.165,1.125),50),((.98,.42,1.13),(.12,-.20,1.115),46),((1.25,.95,1.22),(.17,-.20,1.09),50)][min(2,int(t*FPS+.5))]; shoot(v[0],v[1],v[2],mixv(tip,LIP['shosho'],.45),3.2,0,0); dust_at(3); steam_at(3.4)
+SHOTS=dict(thumb=(b_open,f_thumb),open=(b_open,f_open),people=(b_people,f_people),learn=(b_learn,f_learn),test=(b_test,f_test),sit=(b_sit,f_sit),switch=(b_switch,f_switch),lips=(b_lips,f_lips),made=(b_made,f_made),end=(b_end,f_end))

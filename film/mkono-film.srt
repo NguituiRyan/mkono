@@ -1,0 +1,126 @@
+1
+00:00:00,800 --> 00:00:02,541
+Shosho would like her tea.
+
+2
+00:00:02,641 --> 00:00:04,195
+Her arms can’t lift the cup,
+
+3
+00:00:04,235 --> 00:00:07,091
+so a robot arm has to
+bring it to her lips.
+
+4
+00:00:07,141 --> 00:00:09,665
+Without spilling, and
+without touching her.
+
+5
+00:00:10,800 --> 00:00:13,354
+But nobody sits quite like anybody else.
+
+6
+00:00:13,454 --> 00:00:14,744
+Some of us lean.
+
+7
+00:00:15,344 --> 00:00:16,936
+Some sit on a cushion.
+
+8
+00:00:17,486 --> 00:00:19,215
+Some are eleven years old.
+
+9
+00:00:19,815 --> 00:00:21,709
+One fixed movement won’t do.
+
+10
+00:00:22,867 --> 00:00:25,270
+So Mkono practises, on an empty chair,
+
+11
+00:00:25,310 --> 00:00:27,268
+in a physics simulation.
+
+12
+00:00:27,468 --> 00:00:29,193
+Red paths spilt the tea.
+
+13
+00:00:29,343 --> 00:00:31,792
+Yellow ones touched the
+space where she’ll sit.
+
+14
+00:00:31,942 --> 00:00:33,571
+Green ones did neither.
+
+15
+00:00:33,721 --> 00:00:36,306
+It keeps the better tries, and goes again.
+
+16
+00:00:37,217 --> 00:00:39,619
+When a movement works, it has to prove it.
+
+17
+00:00:39,669 --> 00:00:42,170
+Fourteen loose beads, instead of tea.
+
+18
+00:00:42,220 --> 00:00:43,888
+Lose one, and it fails.
+
+19
+00:00:47,583 --> 00:00:49,727
+Only then does Shosho sit down.
+
+20
+00:00:50,517 --> 00:00:52,576
+All of this works with one switch.
+
+21
+00:00:52,626 --> 00:00:55,750
+The choices light up in
+turn, and one press picks.
+
+22
+00:00:55,950 --> 00:00:59,216
+And while the arm is moving,
+any press at all stops it.
+
+23
+00:01:01,667 --> 00:01:04,107
+The cup stays until she says she’s done.
+
+24
+00:01:05,767 --> 00:01:07,742
+The arm, the chair, the kettle and
+
+25
+00:01:07,782 --> 00:01:10,326
+the people began as Blender designs.
+
+26
+00:01:10,376 --> 00:01:13,675
+Meshy turned each one into
+a finished, textured model.
+
+27
+00:01:17,133 --> 00:01:18,611
+Mkono hasn’t been built yet,
+
+28
+00:01:18,651 --> 00:01:21,493
+and people who’d use it
+still need to try it.
+
+29
+00:01:21,543 --> 00:01:22,954
+That comes next.
+
+30
+00:01:23,504 --> 00:01:26,232
+Mkono. It learns the person it serves.
