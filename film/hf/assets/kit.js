@@ -172,9 +172,9 @@
     return { x: lerp(p[0], q[0], w), y: lerp(p[1], q[1], w), z: lerp(p[2], q[2], w) };
   };
   const LEAN = { // the picture leans in on one thing, and the next shot is already that close: [from, point, to, point, scale out, scale in]
-    open: { to: "people", p: "tip", q: "tip", out: 1.3, in: 1.15 }, sit: { to: "switch", p: [960, 470], q: [960, 430], out: 1.12, in: 1.09 }, switch: { to: "lips", p: "tip", q: "tip", out: 1.36, in: 1.13 },
-  }, LIN = 0.36, LOUT = 0.42, WA = 0.25, WB = 0.27;
-  const at = (shot, p, t) => (Array.isArray(p) ? { x: p[0], y: p[1] } : raw(shot, p, t)) || { x: 960, y: 540 };
+    open: { to: "people", p: "tip", q: "tip", out: 1.3, in: 1.15 }, sit: { to: "switch", p: [960, 470], q: [960, 430], out: 1.12, in: 1.09 }, switch: { to: "lips", p: "lip", q: "lip", out: 1.36, in: 1.13 }, // her lips: the arm has stopped high up, near the top edge
+  }, LIN = 0.36, LOUT = 0.42, WA = 0.25, WB = 0.27, LIPS = { switch: [1183, 328], lips: [1049, 463] }; // where they are at that cut, for a track without them
+  const at = (shot, p, t) => { const q = Array.isArray(p) ? p : p === "lip" && !raw(shot, p, t) ? LIPS[shot] : null; return (q ? { x: q[0], y: q[1] } : raw(shot, p, t)) || { x: 960, y: 540 }; };
   /** 0 to 1: how far the camera has dropped from the practice down into the cup, at film time g. */
   const drop = (g) => { const c = C.test[0], u = clamp((g - (c - WA)) / (WA + WB)), m = WA / (WA + WB); return u < m ? 0.5 * Math.pow(u / m, 3) : 1 - 0.5 * Math.pow((1 - u) / (1 - m), 3); };
   function cam(shot, t) {
@@ -227,6 +227,19 @@
 
   /** Title words landing one by one. how: function(tween target, time) adds the move to the timeline. */
   const el = (id) => document.getElementById(id);
+  /** A small label hung on a thread from the thing it names. o: {id: the text, p: the thing's point, x, y: the end of the thread, at, out, c: bead colour, sag}. No point, no label. */
+  function tag(ctx, t, o) {
+    const n = el(o.id); if (n) n.style.visibility = o.p ? "inherit" : "hidden"; if (!o.p) return;
+    const on = E.out3(ramp(t, o.at, o.at + 0.3)), off = E.in3(ramp(t, o.out, o.out + 0.22)), v = seen(o.p); if (on <= 0 || off >= 1 || v <= 0) return;
+    const L = hang(o.p.x, o.p.y, o.x, o.y, (o.sag ?? 22) + 5 * ring(t - o.at - 0.16, 2.8, 4.5), 0, 40); thread(ctx, L, { from: L.len * off, to: L.len * on, alpha: v, w: 3.2 });
+    if (off <= 0) bead(ctx, o.p.x, o.p.y, 10.5 * E.out3(ramp(t, o.at - 0.06, o.at + 0.08)), o.c, L.at(0).a, { alpha: v, cord: 0 });
+    bead(ctx, o.x, o.y, 6, "cream", 0, { cord: 0, hole: 0, alpha: v * ramp(t, o.at + 0.16, o.at + 0.26) * (1 - ramp(t, o.out, o.out + 0.1)) });
+  }
+  /** Its text swings once on the end of the thread, and is still. right: the text stands to the right of the thread's end. */
+  function tagText(tl, sel, at, out, right) {
+    gsap.set(sel, { opacity: 0 });
+    tl.fromTo(sel, { opacity: 0, rotation: right ? 11 : -11, transformOrigin: (right ? "0%" : "100%") + " 24px" }, { opacity: 1, rotation: 0, duration: 0.42, ease: "back.out(2.2)" }, at + 0.14).to(sel, { opacity: 0, duration: 0.16, ease: "power1.in" }, out);
+  }
   const FALL = C.learn[1] - C.learn[0] - 0.5; // the gold bead lets go
-  window.Mk = { FALL, MK, FPS, TAU, E, COL, ORDER, clamp, lerp, ramp, ring, bead, path, hang, thread, knot, enamel, glyph, strungName, pt, cam, drop, seen, tries, shown, timeOf, sums, fmt, scene, el, soft };
+  window.Mk = { FALL, MK, FPS, TAU, E, COL, ORDER, clamp, lerp, ramp, ring, bead, path, hang, thread, knot, enamel, glyph, strungName, pt, cam, drop, seen, tries, shown, timeOf, sums, fmt, scene, el, soft, tag, tagText };
 })();

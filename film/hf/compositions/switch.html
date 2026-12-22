@@ -5,14 +5,15 @@
     <template>
       <style>
         #root { position: absolute; inset: 0; overflow: hidden; }
-        #switch-fall { left: 1080px; top: 240px; width: 1200px; height: 900px; }
-        #switch-fall2 { left: -420px; top: 470px; width: 1300px; height: 640px; }
-        #switch-fall3 { left: -420px; top: 150px; width: 1240px; height: 760px; }
-        #switch-one { left: 1424px; top: 470px; font-size: 118px; }
+        /* everything stands on the left: her head fills the right over her shoulder, and her face is on the right after the press */
+        #switch-fall { left: -420px; top: 420px; width: 1240px; height: 680px; }
+        #switch-fall2 { left: -420px; top: -260px; width: 1300px; height: 760px; }
+        #switch-fall3 { left: -420px; top: -300px; width: 1360px; height: 900px; }
+        #switch-one { left: 72px; top: 640px; font-size: 118px; }
         #switch-one span.l { display: block; }
-        #switch-app { left: 72px; top: 716px; font-size: 84px; }
-        #switch-tea { left: 1372px; top: 420px; font-size: 80px; }
-        #switch-stop { left: 76px; top: 400px; font-size: 92px; }
+        #switch-app { left: 72px; top: 118px; font-size: 84px; }
+        #switch-tea { left: 72px; top: 786px; font-size: 80px; }
+        #switch-stop { left: 72px; top: 120px; font-size: 92px; }
         #switch-stop span.l { display: block; }
       </style>
       <div id="root" data-composition-id="switch" data-start="0" data-width="1920" data-height="1080" data-duration="10.3">
@@ -31,13 +32,13 @@
         <h1 id="switch-one" class="t"><span class="l">One</span><span class="l hot">switch.</span></h1>
         <h1 id="switch-app" class="t">The real app</h1>
         <p id="switch-tea" class="t">Bring the tea</p>
-        <h1 id="switch-stop" class="t"><span class="l">Stopped in</span><span class="l">about <span class="hot num">0.2 s</span></span></h1>
+        <h1 id="switch-stop" class="t"><span id="switch-any" class="l">Any press</span><span id="switch-it" class="l"><span class="hot">stops</span> it.</span></h1>
       </div>
       <script>
         (() => {
           const tl = gsap.timeline({ paused: true }), D = 10.3;
           const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, thread, pt, seen, MK } = Mk;
-          const GO = MK.press.go, STOP = GO + MK.press.stop, REST = STOP + 0.215;
+          const GO = MK.press.go, STOP = GO + MK.press.stop, SAY = 8.27, IN = Math.ceil((GO + 0.1) * 30 - 1e-6) / 30; // IN: the picture cuts to the arm three frames after the press
           // "One switch.": pushed down like the button, and let go
           tl.fromTo("#switch-fall", { opacity: 0 }, { opacity: 0.95, duration: 0.5 }, 1.0).to("#switch-fall", { opacity: 0, duration: 0.4 }, 7.4);
           gsap.set("#switch-one", { opacity: 0 }); tl.set("#switch-one", { opacity: 1 }, 1.3).fromTo("#switch-one", { scale: 1.32, transformOrigin: "40% 60%" }, { scale: 0.93, duration: 0.15, ease: "power2.in" }, 1.3).to("#switch-one", { scale: 1, duration: 0.24, ease: "back.out(2.6)" }, 1.45);
@@ -46,27 +47,31 @@
           tl.fromTo("#switch-fall2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.3).to("#switch-fall2", { opacity: 0, duration: 0.35 }, 4.6);
           gsap.set("#switch-app", { opacity: 0 }); tl.set("#switch-app", { opacity: 1 }, 2.6).fromTo("#switch-app", { clipPath: "inset(49% -5% 49% -5%)", scaleX: 1.1, transformOrigin: "0% 50%" }, { clipPath: "inset(-20% -5% -30% -5%)", scaleX: 1, duration: 0.3, ease: "power3.out" }, 2.6);
           tl.to("#switch-app", { clipPath: "inset(49% -5% 49% -5%)", duration: 0.14, ease: "power2.in" }, 4.74).set("#switch-app", { opacity: 0 }, 4.88);
-          // the press: "Bring the tea" jumps with the button
-          gsap.set("#switch-tea", { opacity: 0 }); tl.set("#switch-tea", { opacity: 1 }, GO).fromTo("#switch-tea", { y: 70, scale: 0.8, transformOrigin: "0% 100%" }, { y: 0, scale: 1, duration: 0.3, ease: "back.out(2.1)" }, GO);
+          // the press: "Bring the tea" jumps with the button, on the cut the press makes
+          gsap.set("#switch-tea", { opacity: 0 }); tl.set("#switch-tea", { opacity: 1 }, IN).fromTo("#switch-tea", { y: 70, scale: 0.8, transformOrigin: "0% 100%" }, { y: 0, scale: 1, duration: 0.3, ease: "back.out(2.1)" }, IN);
           tl.to("#switch-tea", { opacity: 0, duration: 0.16, ease: "power1.in" }, 7.3);
-          // the stop: it comes in fast and is still 0.215 s later, as the arm is
+          // the stop: "Any press" goes down with the button; "stops it." runs in and slows to rest, as the arm does (no stop time is shown until the number is confirmed)
           tl.fromTo("#switch-fall3", { opacity: 0 }, { opacity: 1, duration: 0.3 }, STOP - 0.1).to("#switch-fall3", { opacity: 0, duration: 0.3 }, D - 0.5);
-          gsap.set("#switch-stop", { opacity: 0 }); tl.set("#switch-stop", { opacity: 1 }, STOP).fromTo("#switch-stop", { x: -620 }, { x: 0, duration: 0.215, ease: "power2.out" }, STOP);
+          gsap.set("#switch-stop", { opacity: 0 }); tl.set("#switch-stop", { opacity: 1 }, STOP).fromTo("#switch-any", { scale: 1.26, transformOrigin: "0% 60%" }, { scale: 0.94, duration: 0.12, ease: "power2.in" }, STOP).to("#switch-any", { scale: 1, duration: 0.2, ease: "back.out(2.4)" }, STOP + 0.12);
+          gsap.set("#switch-it", { opacity: 0 }); tl.set("#switch-it", { opacity: 1 }, SAY).fromTo("#switch-it", { x: -560 }, { x: 0, duration: 0.45, ease: "power3.out" }, SAY);
           tl.to("#switch-stop", { opacity: 0, duration: 0.16, ease: "power1.in" }, D - 0.52);
           const line = (x, p, a, b, from, to, o) => { // a callout: from a bead on the thing to the label
             const on = E.out3(ramp(o.t, from - 0.04, from + 0.24)), off = E.in3(ramp(o.t, to, to + 0.2)), v = seen(p); if (on <= 0 || off >= 1 || v <= 0) return null;
             const L = hang(p.x, p.y, a, b, o.sag + o.sag * 0.3 * ring(o.t - from - 0.12, 2.6, 3.6), o.swing || 0, 50); thread(x, L, { from: L.len * off, to: L.len * on, alpha: v, w: 4 }); if (off <= 0) bead(x, p.x, p.y, 15 * E.out3(ramp(o.t, from - 0.08, from + 0.08)), o.c, L.at(0).a, { alpha: v, w: 4 }); return L;
           };
+          // how much of its last movement the arm has made since the press: read from the picture itself, against the tablet so the camera does not count
+          const rel = (t) => { const a = pt("switch", "wrist", t), b = pt("switch", "s0", t); return a && b ? [a.x - b.x, a.y - b.y] : [0, 0]; }, P0 = rel(STOP), P1 = rel(STOP + 0.8), far = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
+          const settle = (t) => { if (far < 2) return E.out3(ramp(t, STOP, STOP + 0.5)); const p = rel(Math.min(t, STOP + 0.8)); return clamp(Math.hypot(p[0] - P0[0], p[1] - P0[1]) / far); };
           scene("switch", {
-            canvas: "switch-draw", blur: [[STOP, REST]],
+            canvas: "switch-draw", blur: [[STOP, STOP + 0.3]],
             draw(t, x) {
-              const B = pt("switch", "btn", t), S = pt("switch", "s0", t), W = pt("switch", "wrist", t); if (!B || !S || !W) return;
-              const face = { x: B.x + 40 / B.z, y: B.y - 26 / B.z, z: B.z };
-              line(x, face, 1418, 640, 1.42, 4.66, { t, sag: 46, c: "cobalt" });
-              const A = line(x, { x: S.x, y: S.y, z: S.z }, 330, 712, 2.62, 4.7, { t, sag: 42, c: "mustard" });
-              line(x, face, 1392, 520, GO + 0.02, 7.3, { t, sag: 34, c: "mustard" });
-              const L = line(x, W, 300, 392, STOP + 0.01, D - 0.52, { t, sag: 44, c: "cobalt" });
-              if (L && t < D - 0.5) { const u = clamp((t - STOP) / 0.215), d = L.len * (0.08 + 0.4 * (1 - Math.pow(1 - u, 2))), q = L.at(d); bead(x, q.x, q.y, 19, "tomato", q.a, { w: 4 }); } // slides, and stops dead
+              const B = pt("switch", "btn", t), S = pt("switch", "s3", t), W = pt("switch", "wrist", t); if (!B || !S || !W) return;
+              const face = { x: B.x - 40 / B.z, y: B.y - 22 / B.z, z: B.z };
+              line(x, face, 424, 813, 1.42, 4.66, { t, sag: 40, c: "cobalt" }); // under the kettle, over the tray
+              line(x, S, 476, 166, 2.62, 4.7, { t, sag: 30, c: "mustard" }); // the tablet's near top corner
+              line(x, face, 470, 830, IN + 0.08, 7.3, { t, sag: 110, c: "mustard" }); // slack enough to pass below the kettle
+              const L = line(x, W, 432, 170, STOP + 0.01, D - 0.52, { t, sag: 44, c: "cobalt" });
+              if (L && t < D - 0.5) { const u = settle(t), q = L.at(L.len * (0.08 + 0.4 * u)); bead(x, q.x, q.y, 19, "tomato", q.a, { w: 4 }); } // it slides as far as the arm still moves, and rests when the arm rests
             },
           });
           window.__timelines["switch"] = tl;

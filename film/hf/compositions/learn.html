@@ -7,6 +7,8 @@
         #root { position: absolute; inset: 0; overflow: hidden; }
 
         #learn-fall { left: 1000px; top: -420px; width: 1500px; height: 1760px; }
+        #learn-chair { left: 1576px; top: 698px; }
+        #learn-kettle { right: 1450px; top: 782px; text-align: right; }
         #learn-n { right: 206px; top: 66px; font-size: 134px; }
         #learn-tries { left: 1728px; top: 126px; font-size: 62px; }
         .kind { width: 200px; text-align: center; }
@@ -31,6 +33,8 @@
         <div id="learn-fall" class="fall cool"></div>
         <canvas id="learn-draw" class="draw" width="1920" height="1080"></canvas>
 
+        <p id="learn-chair" class="t tag">The chair<span class="by">made with Meshy</span></p>
+        <p id="learn-kettle" class="t tag">The kettle<span class="by">made with Meshy</span></p>
         <p id="learn-n" class="t num">1</p>
         <p id="learn-tries" class="t">tries</p>
         <div id="learn-k0" class="t kind"><span id="learn-c0" class="num">0</span><span class="s">spilt</span></div>
@@ -43,7 +47,9 @@
         (() => {
           const tl = gsap.timeline({ paused: true }), D = 14.4;
 
-          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, path, thread, pt, seen, shown, timeOf, sums, fmt, MK } = Mk;
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, path, thread, pt, seen, shown, timeOf, sums, fmt, tag, tagText, MK } = Mk;
+          const CHAIR = [1.7, 3.0], KETTLE = [3.25, 4.62]; // between the count landing and the first kind being named, one after the other
+          tagText(tl, "#learn-chair", ...CHAIR, true); tagText(tl, "#learn-kettle", ...KETTLE);
           const PER = 50, KIND = ["spilt", "touched", "clean"], X = [1470, 1640, 1810], TOP = 352, END = 790, R = 9.4, GO = 12.28, IN = [5.0, 7.66, 10.29], NAMED = [[5.0, 6.8], [6.8, 9.4], [9.4, 11.2]];
           // the moment every 50th try of a kind is in the air: that is when its bead drops
           const drops = sums.map((s, k) => { const out = []; let next = PER; for (let n = 1; n < s.length; n++) if (s[n] >= next) { out.push(Math.max(timeOf(n), IN[k] + 0.1 + out.length * 0.022)); next += PER; } return out; });
@@ -61,6 +67,7 @@
             canvas: "learn-draw", blur: [[GO, 13.0, 8]],
             dom(t) { const n = shown(t); el("learn-n").textContent = fmt(Math.max(1, n)); sums.forEach((s, k) => { el("learn-c" + k).textContent = fmt(s[n]); }); el("learn-win").style.transform = `translateY(${Mk.cam("learn", t).y.toFixed(1)}px)`; },
             draw(t, x) {
+              if (t < 5) { tag(x, t, { id: "learn-chair", p: pt("learn", "chair", t), x: 1558, y: 722, at: CHAIR[0], out: CHAIR[1], c: "cobalt", sag: 12 }); tag(x, t, { id: "learn-kettle", p: pt("learn", "kettle", t), x: 488, y: 806, at: KETTLE[0], out: KETTLE[1], c: "tomato", sag: 26 }); }
               drops.forEach((list, k) => {
                 const on = E.out3(ramp(t, IN[k] - 0.05, IN[k] + 0.3)), go = t - GO; if (on <= 0 || go > 0.9) return; const cut = go > 0.4;
                 const named = NAMED.findIndex(([a, b]) => t >= a && t < b), dim = named < 0 || named === k ? 1 : 0.55, hit = list.reduce((s, a) => s + (t > a && t < a + 0.6 ? ring(t - a, 7, 9) : 0), 0);

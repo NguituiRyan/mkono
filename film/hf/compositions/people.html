@@ -11,7 +11,7 @@
         .gap { left: 392px; top: 104px; font-size: 112px; }
         .gap small { font-size: 0.66em; letter-spacing: -0.02em; }
         #people-who { left: 1496px; top: 440px; font-size: 68px; }
-        #people-end { left: 1424px; top: 84px; font-size: 98px; }
+        #people-end { left: 1478px; top: 84px; font-size: 98px; }
         #people-end span.l { display: block; }
       </style>
       <div id="root" data-composition-id="people" data-start="0" data-width="1920" data-height="1080" data-duration="12.066667">
@@ -31,7 +31,7 @@
         <p id="people-g0" class="t gap"><span id="people-n0" class="num hot">7</span> <small>cm off</small></p>
         <p id="people-g1" class="t gap"><span id="people-n1" class="num hot">9</span> <small>cm off</small></p>
         <p id="people-g2" class="t gap"><span id="people-n2" class="num hot">13</span> <small>cm off</small></p>
-        <p id="people-who" class="t">Baraka, 11</p>
+        <p id="people-who" class="t">Baraka, 11<span class="by">made with Meshy</span></p>
         <h1 id="people-end" class="t"><span class="l"><span class="w">One</span> <span class="w hot">fixed</span></span><span class="l"><span class="w">movement</span></span><span class="l"><span class="w">won't</span> <span class="w">do.</span></span></h1>
       </div>
       <script>
@@ -43,7 +43,7 @@
           const G = [{ on: 3.42, off: 4.56, n: 7 }, { on: 5.42, off: 6.76, n: 9 }, { on: 7.86, off: 9.24, n: 13 }];
           G.forEach((g, i) => { gsap.set("#people-g" + i, { opacity: 0 }); tl.set("#people-g" + i, { opacity: 1 }, g.on).set("#people-g" + i, { opacity: 0 }, g.off + 0.12); tl.fromTo("#people-g" + i, { scale: 0.86, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.34, ease: "back.out(2.2)" }, g.on); tl.to("#people-g" + i, { y: 26, scaleY: 0.2, duration: 0.12, ease: "power2.in" }, g.off); });
           tl.fromTo("#people-fall", { opacity: 0 }, { opacity: 0.92, duration: 0.5 }, 3.1).to("#people-fall", { opacity: 0, duration: 0.5 }, 9.2);
-          tl.fromTo("#people-who", { opacity: 0, clipPath: "inset(-20% 100% -40% -5%)" }, { opacity: 1, clipPath: "inset(-20% -5% -40% -5%)", duration: 0.34, ease: "power2.out" }, 8.06).to("#people-who", { opacity: 0, duration: 0.16 }, 9.22);
+          tl.fromTo("#people-who", { opacity: 0, clipPath: "inset(-20% 100% -40% -5%)" }, { opacity: 1, clipPath: "inset(-20% -5% -40% -5%)", duration: 0.26, ease: "power2.out" }, 7.56).to("#people-who", { opacity: 0, duration: 0.16 }, 9.22);
           // the last line arrives like the arm does: every word makes the same stiff move and stops dead
           tl.fromTo("#people-fall2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9.2);
           const say = [9.42, 9.62, 9.86, 10.28, 10.54];
@@ -74,9 +74,9 @@
                   bead(x, p.x + f * (30 + k * 9), p.y + 3800 * f * f, r, ORDER[(k + i) % 5], p.a + f * 9, { w: 4, alpha: 1 });
                 }
               });
-              // Baraka's name hangs from his shoulder: a fixed step from his lips, scaled by how near he is
-              const s = 1.46 / L.z, sx = L.x + 372 * s, sy = L.y + 150 * s, w = E.out3(ramp(t, 7.9, 8.2)) * (t < 9.22 ? 1 : 1 - E.in3(ramp(t, 9.22, 9.4)));
-              if (t > 7.9 && w > 0) { const p = hang(sx, sy, lerp(sx, 1486, w), lerp(sy, 486, w), 40 + 8 * ring(t - 8.1, 2.6, 4), 0); thread(x, p); bead(x, sx, sy, 13 * Math.min(1, w * 2), "mustard", p.at(0).a); }
+              // Baraka's name hangs from his shoulder: its own track when the shot gives one, else a fixed step from his lips, scaled by how near he is
+              const S = pt("people", "shoulder", t), s = 1.46 / L.z, sx = S ? S.x : L.x + 285 * s, sy = S ? S.y : L.y + 174 * s, w = E.out3(ramp(t, 7.42, 7.7)) * (t < 9.22 ? 1 : 1 - E.in3(ramp(t, 9.22, 9.4))); // up before the 13 starts to count at 7.86
+              if (t > 7.42 && w > 0) { const p = hang(sx, sy, lerp(sx, 1486, w), lerp(sy, 486, w), 40 + 8 * ring(t - 7.62, 2.6, 4), 0); thread(x, p); bead(x, sx, sy, 13 * Math.min(1, w * 2), "mustard", p.at(0).a); }
             },
           });
           window.__timelines["people"] = tl;

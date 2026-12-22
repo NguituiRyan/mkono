@@ -7,6 +7,9 @@
         #root { position: absolute; inset: 0; overflow: hidden; }
 
         #open-fall { left: 1120px; top: -420px; width: 1500px; height: 1240px; }
+        #open-fall0 { left: 300px; top: -230px; width: 900px; height: 760px; }
+        #open-who { right: 1020px; top: 104px; text-align: right; }
+        #open-arm { right: 1488px; top: 556px; text-align: right; }
         #open-a { left: 1384px; top: 112px; font-size: 76px; }
         #open-b { left: 1384px; top: 206px; font-size: 76px; }
       </style>
@@ -20,9 +23,12 @@
         <!-- picture:end -->
         </div>
 
+        <div id="open-fall0" class="fall"></div>
         <div id="open-fall" class="fall"></div>
         <canvas id="open-draw" class="draw" width="1920" height="1080"></canvas>
 
+        <p id="open-who" class="t tag">Shosho<span class="by">made with Meshy</span></p>
+        <p id="open-arm" class="t tag">The arm<span class="by">made with Meshy</span></p>
         <h1 id="open-a" class="t">Without <span class="hot">spilling</span></h1>
         <h1 id="open-b" class="t">without <span class="hot">touching</span></h1>
       </div>
@@ -30,7 +36,11 @@
         (() => {
           const tl = gsap.timeline({ paused: true }), D = 10.4;
 
-          const { E, ramp, clamp, strungName, scene, el, bead } = Mk;
+          const { E, ramp, clamp, strungName, scene, el, bead, pt, tag, tagText } = Mk;
+          // whose face this is, as she is named; then the arm, once its own big name has landed
+          const WHO = [1.0, 3.75], ARM = [5.35, 6.6];
+          tl.fromTo("#open-fall0", { opacity: 0 }, { opacity: 0.62, duration: 0.4 }, WHO[0] - 0.1).to("#open-fall0", { opacity: 0, duration: 0.3 }, WHO[1]);
+          tagText(tl, "#open-who", ...WHO); tagText(tl, "#open-arm", ...ARM);
           tl.fromTo("#open-fall", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 4.32);
           gsap.set("#open-b", { opacity: 0 }); tl.set("#open-b", { opacity: 1 }, 7.98);
           // "without touching": it glides in and stops just short of the bead, which never moves
@@ -46,7 +56,9 @@
               a.style.clipPath = u >= 1 && slop < 0.2 ? "none" : `polygon(${P.join(",")},104% 140%,-4% 140%)`; a.style.visibility = u > 0 ? "inherit" : "hidden";
             },
             draw(t, x) {
-              strungName(x, t, { text: "Mkono", px: 176, x: 1340, y: 262, lead: 64, bead: 14, at: 4.5, out: 6.55 });
+              if (t < 4.25) tag(x, t, { id: "open-who", p: pt("open", "wrap", t), x: 918, y: 128, at: WHO[0], out: WHO[1], c: "leaf" });
+              else tag(x, t, { id: "open-arm", p: pt("open", "elbow", t), x: 450, y: 580, at: ARM[0], out: ARM[1], c: "cobalt", sag: 30 });
+              strungName(x, t, { text: "Mkono", px: 176, x: 1340, y: 262, lead: 50, bead: 12, at: 4.5, out: 6.55 });
               const k = E.out5(ramp(t, 7.9, 8.15)) * (1 - ramp(t, 9.72, 9.9)); // the bead that is not touched
               if (k > 0) bead(x, 1348, 250, 17 * k, "tomato", 0, { cord: 0, hole: 0 });
             },

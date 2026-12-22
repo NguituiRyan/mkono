@@ -17,6 +17,10 @@ body { margin: 0; background: #0c1224; }
 .num.small, .kind { text-shadow: 0 1px 2px rgba(12, 18, 36, 0.8), 0 4px 16px rgba(12, 18, 36, 0.7); }
 .s { font-family: "Atkinson Hyperlegible Next", sans-serif; font-weight: 600; letter-spacing: -0.005em; line-height: 1.24;
   text-shadow: 0 1px 2px rgba(12, 18, 36, 0.65), 0 3px 12px rgba(12, 18, 36, 0.55), 0 6px 30px rgba(12, 18, 36, 0.5); }
+/* who or what this is, and that Meshy made the model: small, flat, on the end of a thread */
+.tag { font-size: 46px; font-weight: 700; line-height: 1.04; }
+.tag, .by { text-shadow: 0 1px 2px rgba(12, 18, 36, 0.7), 0 3px 12px rgba(12, 18, 36, 0.6), 0 6px 30px rgba(12, 18, 36, 0.55); }
+.by { display: block; margin-top: 5px; font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: 38px; font-weight: 600; font-stretch: 100%; letter-spacing: -0.005em; line-height: 1.16; }
 .w { display: inline-block; transform-origin: 50% 70%; }
 .hot { color: var(--mustard); }
 .num { font-feature-settings: "tnum" 1; }

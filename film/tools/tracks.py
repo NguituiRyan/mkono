@@ -7,7 +7,7 @@
 
 A shot with no track file keeps the track it already has, and is named in the output. Nothing here is fetched while rendering.
 """
-import argparse, json, pathlib, re, shutil, subprocess, sys
+import argparse, json, math, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HF = ROOT / "film" / "hf"
@@ -15,13 +15,90 @@ OUT = HF / "assets" / "tracks.js"
 CLIPS = HF / "assets" / "3d"
 PLATES = HF / "assets" / "plates"
 FPS = 30
-POINTS = {"open": ["tip", "elbow"], "people": ["tip", "lip"], "learn": ["lip"], "test": [f"b{i}" for i in range(14)] + ["cup"], "sit": [],
-          "switch": ["s0", "s1", "s2", "s3", "btn", "tip", "wrist"], "lips": ["tip"], "made": ["line", "top"], "end": ["sh", "el", "wr", "cup"]}
+POINTS = {"open": ["tip", "elbow"], "people": ["tip", "lip", "shoulder"], "learn": ["lip"], "test": [f"b{i}" for i in range(14)] + ["cup"], "sit": [],
+          "switch": ["s0", "s1", "s2", "s3", "btn", "tip", "wrist"], "lips": ["tip"], "made": ["line", "top", "j1", "j2", "j3"], "end": ["sh", "el", "wr", "cup"]}
+OPTIONAL = {"shoulder"}
+PASSES = [4.95, 5.91, 6.83, 7.74, 8.9]  # when the five plinths go through the light (Baraka, Shosho, kettle, chair, arm), unless timeline.json says so in made.passes
 # shots whose first or last frame is held for a few frames under a cut: (shot, which end)
 EDGES = [("people", "last"), ("learn", "first"), ("learn", "last"), ("test", "first"), ("test", "last"), ("sit", "first"),
          ("lips", "last"), ("made", "first"), ("made", "last"), ("end", "first")]
 
 FALLS = [("learn", "last"), ("test", "first")]
+
+# ---- things that stand still, for labels and cuts: the shot's own camera puts them on the picture, so no 3D shot has to be made again for them
+ease = lambda u: (lambda u: u * u * u * (10 - 15 * u + 6 * u * u))(min(1, max(0, u)))
+mix = lambda a, b, k: [p + (q - p) * k for p, q in zip(a, b)]
+LIP = (.112, 0, 1.13)  # Shosho's lips, in metres
+
+
+def cam_open(t, T):
+    if t < 4.3:
+        k = ease(t / 4.3 * .8 + .1)
+        return mix((1.02, .70, 1.21), (.84, .59, 1.17), k), mix((.185, -.035, 1.135), (.15, -.02, 1.14), k), 62, 1
+    k = ease((t - 4.3) / 6.4)
+    return mix((2.05, 1.02, 1.02), (1.60, 1.16, 1.2), k), mix((.27, -.02, .93), (.2, -.03, 1.0), k), 44, 1
+
+
+def cam_learn(t, T):
+    k = t / 14.4
+    th, rad = math.radians(72 - 128 * ease(k * .92 + .04)), 2.0 - .42 * ease(k * 1.1)
+    return (.28 + rad * math.cos(th), -.12 + rad * math.sin(th), 1.34 + .22 * math.sin(k * 3.0)), (.24, -.1, .99), 38, 1
+
+
+def cam_switch(t, T):
+    go = T["press"]["go"]
+    if t < go + .1:
+        k = ease(t / 5.6)
+        return mix((-.40, .42, 1.42), (-.36, .40, 1.40), k), mix((.55, .06, .88), (.58, .05, .89), k), 38, .8
+    k = ease((t - go) / 5.2)
+    return mix((1.10, 1.80, 1.42), (1.02, 1.68, 1.38), k), mix((.36, .04, .96), (.33, .03, .97), k), 42, .8
+
+
+def cam_lips(t, T):
+    k = ease(t / 5.4 + .05)
+    return mix((.66, 1.62, 1.13), (.50, 1.42, 1.15), k), mix((.15, -.05, 1.085), (.12, -.04, 1.095), k), 56, 1
+
+
+# shot: (its camera, the text in blender/film_shots.py the camera was copied from, {point: where it is})
+STILL = {
+    "open": (cam_open, ["shoot(mixv((1.02,.70,1.21),(.84,.59,1.17),k),mixv((.185,-.035,1.135),(.15,-.02,1.14),k),62,"], {"wrap": (.108, -.02, 1.275)}),
+    "learn": (cam_learn, ["th=math.radians(72-128*ease(k*.92+.04)); rad=2.0-.42*ease(k*1.1)", "shoot((.28+rad*math.cos(th),-.12+rad*math.sin(th),1.34+.22*math.sin(k*3.0)),(.24,-.1,.99),38,"],
+              {"lip": LIP, "chair": (-.26, .22, .99), "kettle": (.64, .21, .845)}),
+    "switch": (cam_switch, ["OVER=((-.40,.42,1.42),(-.36,.40,1.40),(.55,.06,.88),(.58,.05,.89),38); SIDE=((1.10,1.80,1.42),(1.02,1.68,1.38),(.36,.04,.96),(.33,.03,.97),42)", "if t<PR['go']+.1: a=ease(t/5.6)", "else: a=ease((t-PR['go'])/5.2)"], {"lip": LIP}),
+    "lips": (cam_lips, ["k=ease(t/5.4+.05)", "shoot(mixv((.66,1.62,1.13),(.50,1.42,1.15),k),mixv((.15,-.05,1.085),(.12,-.04,1.095),k),56,"], {"lip": LIP}),
+}
+
+
+def look(eye, target, lens, shake, t, p):
+    """blender/film.py shoot() and project(): where the point p is in the picture, and how far away."""
+    n = lambda k, a: a * shake * (math.sin(t * .83 + k * 2.1) + .6 * math.sin(t * 1.71 + k * 4.7) + .3 * math.sin(t * 3.1 + k)) / 1.9
+    e = [eye[0] + n(1, .003), eye[1] + n(2, .003), eye[2] + n(3, .0025)]
+    f = [target[i] + n(4 + i, .0016) - e[i] for i in range(3)]
+    s = math.hypot(*f)
+    f = [v / s for v in f]
+    h = math.hypot(f[0], f[1])
+    r = (f[1] / h, -f[0] / h, 0)
+    u = (r[1] * f[2], -r[0] * f[2], r[0] * f[1] - r[1] * f[0])
+    d = [p[i] - e[i] for i in range(3)]
+    dot = lambda a: sum(x * y for x, y in zip(a, d))
+    z = dot(f)
+    return [round(960 + dot(r) / z * lens / 36 * 1920, 1), round(540 - dot(u) / z * lens / 36 * 1920, 1), round(z, 3)]
+
+
+def add_still(shot, frames, track, code, T):
+    """A point the clip's own track already has is not replaced. It is the test that the camera above is still the right one."""
+    camera, lines, points = STILL[shot]
+    if any(s not in code for s in lines):
+        print(f"  ! {shot}: its camera has changed in film_shots.py, so {', '.join(points)} are left out and their labels stay hidden. Update STILL in tracks.py")
+        return
+    new = {p: [look(*camera(f / FPS, T), f / FPS, xyz) for f in range(frames)] for p, xyz in points.items()}
+    off = max((abs(a[i] - b[i]) for p in new if p in track for a, b in zip(new[p], track[p]) for i in (0, 1)), default=None)
+    if off is not None:
+        print(f"  {shot}: worked-out points agree with the clip to {off:.1f} px" + ("" if off < 4 else ": TOO FAR, left out"))
+        if off >= 4:
+            return
+    for p in new:
+        track.setdefault(p, new[p])
 
 
 def read_track(path, frames, want):
@@ -31,7 +108,7 @@ def read_track(path, frames, want):
     for p in want:
         known = sorted(f for f in raw if p in raw[f] and 0 <= f < frames)
         if not known:
-            print(f"  ! {path.name}: no point '{p}'")
+            print(f"  ! {path.name}: no point '{p}'" + (" (optional)" if p in OPTIONAL else ""))
             continue
         row = []
         for f in range(frames):
@@ -48,10 +125,16 @@ def read_track(path, frames, want):
     return out
 
 
+def clip(shot):
+    """The full-size copy made by night_titles.py, when there is one that is newer than the clip; else the clip as it was rendered."""
+    small, big = CLIPS / f"{shot}.mp4", CLIPS / "hd" / f"{shot}.mp4"
+    return big if big.exists() and big.stat().st_mtime > small.stat().st_mtime else small
+
+
 def picture_block(shot, dur, mode):
     grade = "data-color-grading='" + json.dumps(json.load(open(HF / "grade.json", encoding="utf-8")), separators=(",", ":")) + "'"
     if mode == "clips":
-        return (f'<video id="{shot}-pic" class="clip pic" src="assets/3d/{shot}.mp4" muted playsinline data-start="0" data-duration="{dur}" '
+        return (f'<video id="{shot}-pic" class="clip pic" src="assets/3d/{clip(shot).relative_to(CLIPS).as_posix()}" muted playsinline data-start="0" data-duration="{dur}" '
                 f'data-track-index="0" {grade}></video>')
     stills = sorted((int(p.stem.split("-")[1]), p.name) for p in PLATES.glob(f"{shot}-*.jpg") if p.stem.split("-")[1].isdigit())
     if not stills:
@@ -66,7 +149,7 @@ def edge_stills(shots, has_clip):
         dst = PLATES / f"edge-{shot}-{end}.jpg"
         if has_clip[shot]:
             f = 0 if end == "first" else shots[shot] - 1
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(CLIPS / f"{shot}.mp4"), "-vf",
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(clip(shot)), "-vf",
                             f"select=eq(n\\,{f}),scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc", "-frames:v", "1", "-q:v", "2", str(dst)], check=True)
         else:
             stills = sorted(PLATES.glob(f"{shot}-[0-9]*.jpg"), key=lambda p: int(p.stem.split("-")[1]))
@@ -103,14 +186,16 @@ def main():
             tracks[shot] = read_track(f, n, POINTS[shot])
             real[shot] = not a.standin
         else:
-            tracks[shot] = old.get("tracks", {}).get(shot, {})
+            tracks[shot] = {p: v for p, v in old.get("tracks", {}).get(shot, {}).items() if p in POINTS[shot]}
             real[shot] = old.get("real", {}).get(shot, False)
             if POINTS[shot]:
                 print(f"  - no {f.name} in {src}: kept the {'real' if real[shot] else 'stand-in'} track")
     code = (ROOT / "blender" / "film_shots.py").read_text(encoding="utf-8")  # the picture's own try-number table and the moment the test starts moving
+    for shot in STILL:
+        add_still(shot, shots[shot], tracks[shot], code, T)
     learn = [[float(x), float(y)] for x, y in re.findall(r"\(([\d.]+),([\d.]+)\)", re.search(r"^LEARN=\[(.*)\]", code, re.M).group(1))]
     data = {"learn": learn, "testgo": float(re.search(r"^TESTGO=([\d.]+)", code, re.M).group(1)), "real": real, "fps": FPS, "clock": {s["id"]: [s["start"], s["end"]] for s in T["shots"]}, "press": T["press"],
-            "wipes": next(s["wipes"] for s in T["shots"] if s["id"] == "made"), "steps": next(s["steps"] for s in T["shots"] if s["id"] == "made"),
+            "passes": next(s.get("passes") or PASSES for s in T["shots"] if s["id"] == "made"), "steps": next(s["steps"] for s in T["shots"] if s["id"] == "made"),
             "win": P["win"], "kinds": "".join(map(str, P["kinds"])), "tracks": tracks}
     stand = [s for s, r in real.items() if not r and POINTS[s]]
     head = ("// Written by film/tools/tracks.py. Do not edit by hand.\n" + ("// STAND-IN TRACKS (not from the final clips): " + ", ".join(stand) if stand

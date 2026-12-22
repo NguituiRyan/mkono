@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Mkono: thumbnail</title>
+    <!-- A still, 1920x1080, over film/night.json's "thumb" picture. Not part of the film. Make the file with: bash film/tools/night_titles.sh --thumb -->
+    <link rel="stylesheet" href="assets/film.css" />
+    <script src="assets/tracks.js"></script>
+    <script src="assets/kit.js"></script>
+    <style>
+      html, body { width: 1920px; height: 1080px; overflow: hidden; }
+      #thumb-fall { left: -140px; top: -420px; width: 1760px; height: 1300px; opacity: 1; --f: 70, 38, 24; }
+      #thumb-n { left: 268px; top: 40px; font-size: 262px; }
+      #thumb-tries { left: 842px; top: 128px; font-size: 158px; }
+      #thumb-cup { left: 272px; top: 292px; font-size: 152px; }
+    </style>
+  </head>
+  <body>
+    <div id="thumb" class="shot">
+      <img id="thumb-pic" class="pic" src="assets/plates/thumb.jpg" alt="Shosho about to drink from the cup the arm holds" />
+      <div id="thumb-fall" class="fall"></div>
+      <canvas id="thumb-draw" class="draw" width="1920" height="1080"></canvas>
+      <p id="thumb-n" class="t hot">2,320</p>
+      <p id="thumb-tries" class="t">tries.</p>
+      <p id="thumb-cup" class="t">One cup of tea.</p>
+    </div>
+    <script>
+      // the film's own thread: many beads on it, and one of them is gold
+      document.fonts.ready.then(() => {
+        const { bead, hang, thread } = Mk, x = document.getElementById("thumb-draw").getContext("2d"), L = hang(-30, 470, 1180, 452, 26, 0, 80), r = 21, C = ["tomato", "cream", "cobalt", "leaf"];
+        thread(x, L, { w: 6 });
+        for (let i = 0; 40 + i * r * 2.02 < L.len - 118; i++) { const p = L.at(40 + i * r * 2.02); bead(x, p.x, p.y, r, C[i % 4], p.a, { w: 6 }); }
+        const g = L.at(L.len - 44); bead(x, g.x, g.y, 40, "mustard", g.a, { w: 6 });
+      });
+    </script>
+  </body>
+</html>
