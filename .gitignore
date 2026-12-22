@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.blend1
+__pycache__/
+.vercel/
+.vite/
+*.log
+film/out/
+film/hf/assets/3d/
+media/*.mp4

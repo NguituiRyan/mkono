@@ -1,0 +1,88 @@
+# Renders a HyperFrames film on GitHub's free Linux runners: N parallel time ranges, then one joined 1080p file.
+# Start it by pushing a change to film/hf.render.json on the `film` branch (or by workflow_dispatch if this file is on the default branch).
+name: film-hyperframes
+on:
+  push:
+    branches: [film]
+    paths: [film/hf.render.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: film-hyperframes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 film/tools/plan.py hf film/hf.render.json >> "$GITHUB_OUTPUT"
+  part:
+    needs: plan
+    name: part-${{ matrix.part.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    env:
+      CFG: ${{ needs.plan.outputs.cfg }}
+      HYPERFRAMES_NO_TELEMETRY: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/hyperframes
+            ~/.cache/puppeteer
+          key: hf-${{ fromJSON(needs.plan.outputs.cfg).hyperframes }}-v1
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          npx --yes hyperframes@${{ fromJSON(needs.plan.outputs.cfg).hyperframes }} browser ensure
+      - name: Fetch 3D clips from earlier runs
+        run: python3 film/tools/fetch_assets.py "$CFG"
+      - name: Render part ${{ matrix.part.i }}
+        run: |
+          S=$(date +%s)
+          npx --yes hyperframes@${{ fromJSON(needs.plan.outputs.cfg).hyperframes }} render "${{ fromJSON(needs.plan.outputs.cfg).project }}" \
+            --start ${{ matrix.part.start }} --end ${{ matrix.part.end }} \
+            --fps ${{ fromJSON(needs.plan.outputs.cfg).fps }} --crf ${{ fromJSON(needs.plan.outputs.cfg).crf }} \
+            --workers ${{ fromJSON(needs.plan.outputs.cfg).workers }} --no-browser-gpu --video-frame-format png \
+            --player-ready-timeout 180000 --protocol-timeout 900000 -o "part-${{ matrix.part.id }}.mp4"
+          ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height -of csv=p=0 "part-${{ matrix.part.id }}.mp4"
+          echo "part ${{ matrix.part.id }}: $(( $(date +%s) - S )) s for ${{ matrix.part.start }}-${{ matrix.part.end }} s of film" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hfpart-${{ matrix.part.id }}
+          path: part-${{ matrix.part.id }}.mp4
+          compression-level: 0
+          retention-days: 3
+  join:
+    needs: [plan, part]
+    runs-on: ubuntu-24.04
+    env:
+      CFG: ${{ needs.plan.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: hfpart-*, path: parts, merge-multiple: true }
+      - name: Join
+        run: bash film/tools/join_hf.sh "$CFG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: out/*
+          compression-level: 0
+          retention-days: 14

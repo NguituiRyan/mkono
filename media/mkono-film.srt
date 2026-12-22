@@ -1,0 +1,103 @@
+1
+00:00:00,800 --> 00:00:02,441
+Shosho would like her tea.
+
+2
+00:00:02,641 --> 00:00:06,991
+Her arms can't lift the cup, so a robot arm has to bring it to her lips.
+
+3
+00:00:07,141 --> 00:00:09,565
+Without spilling, and without touching her.
+
+4
+00:00:10,800 --> 00:00:13,254
+But nobody sits quite like anybody else.
+
+5
+00:00:13,454 --> 00:00:14,644
+Some of us lean.
+
+6
+00:00:15,344 --> 00:00:16,836
+Some sit on a cushion.
+
+7
+00:00:17,486 --> 00:00:19,115
+Some are eleven years old.
+
+8
+00:00:19,815 --> 00:00:21,609
+One fixed movement won't do.
+
+9
+00:00:22,867 --> 00:00:27,168
+So Mkono practises, on an empty chair, in a physics simulation.
+
+10
+00:00:27,468 --> 00:00:29,093
+Red paths spilt the tea.
+
+11
+00:00:29,343 --> 00:00:31,692
+Yellow ones touched the space where she'll sit.
+
+12
+00:00:31,942 --> 00:00:33,471
+Green ones did neither.
+
+13
+00:00:33,721 --> 00:00:36,206
+It keeps the better tries, and goes again.
+
+14
+00:00:37,217 --> 00:00:39,519
+When a movement works, it has to prove it.
+
+15
+00:00:39,669 --> 00:00:42,070
+Fourteen loose beads, instead of tea.
+
+16
+00:00:42,220 --> 00:00:43,788
+Lose one, and it fails.
+
+17
+00:00:46,783 --> 00:00:48,827
+Only then does Shosho sit down.
+
+18
+00:00:49,717 --> 00:00:51,676
+All of this works with one switch.
+
+19
+00:00:51,826 --> 00:00:54,850
+The choices light up in turn, and one press picks.
+
+20
+00:00:55,150 --> 00:00:58,316
+And while the arm is moving, any press at all stops it.
+
+21
+00:01:00,867 --> 00:01:03,207
+The cup stays until she says she's done.
+
+22
+00:01:04,967 --> 00:01:09,426
+The arm, the chair, the kettle and the people began as Blender designs.
+
+23
+00:01:09,576 --> 00:01:12,775
+Meshy turned each one into a finished, textured model.
+
+24
+00:01:14,333 --> 00:01:18,593
+Mkono hasn't been built yet, and people who'd use it still need to try it.
+
+25
+00:01:18,743 --> 00:01:20,054
+That comes next.
+
+26
+00:01:20,704 --> 00:01:23,332
+Mkono. It learns the person it serves.

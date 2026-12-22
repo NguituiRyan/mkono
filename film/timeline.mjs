@@ -1,0 +1,6 @@
+// Turns the spoken lines into one timeline that the picture, the captions and the sound all share.
+import { readFileSync, writeFileSync } from 'node:fs';
+const T = JSON.parse(readFileSync(new URL('./voice/times.json', import.meta.url), 'utf8')), GAPS = { open: [0.8, 0.45, 0.4, 1.1], people: [0.4, 0.45, 0.95, 0.9, 0.95, 1.1], learn: [0.4, 0.55, 0.5, 0.5, 0.5, 0.9], test: [0.35, 0.4, 0.4, 2.9], sit: [0.35, 0.8], switch: [0.35, 0.4, 0.55, 1.6], lips: [1.2, 1.5], made: [0.5, 0.4, 1.3], end: [0.5, 0.4, 0.9, 2.6] };
+let t = 0; const shots = []; for (const [id, g] of Object.entries(GAPS)) { const start = t; t += g[0]; const say = T[id].map((s, i) => { const a = t; t += s.d + g[i + 1]; return { t: s.t, f: s.f, a: +(a - start).toFixed(3), b: +(a - start + s.d).toFixed(3) }; }); t = Math.round(t * 30) / 30; shots.push({ id, start, end: t, say }); }
+const sw = shots.find((s) => s.id === 'switch'), lips = shots.find((s) => s.id === 'lips'), go = sw.say[1].b + 0.05, stop = sw.say[2].a + 1.95; // the press lands on "any press at all"
+writeFileSync(new URL('./data/timeline.json', import.meta.url), JSON.stringify({ total: t, shots, press: { go, stop: +(stop - go).toFixed(3), resume: +(lips.start - sw.start - go + 0.1).toFixed(3) } }, null, 1)); console.log('total', t.toFixed(1), shots.map((s) => `${s.id} ${(s.end - s.start).toFixed(1)}`).join(', '), { go, stop });

@@ -1,0 +1,11 @@
+[
+ ["open",   ["Shosho would like her tea.", "Her arms can't lift the cup, so a robot arm has to bring it to her lips.", "Without spilling, and without touching her."]],
+ ["people", ["But nobody sits quite like anybody else.", "Some of us lean.", "Some sit on a cushion.", "Some are eleven years old.", "One fixed movement won't do."]],
+ ["learn",  ["So Mkono practises, on an empty chair, in a physics simulation.", "Red paths spilt the tea.", "Yellow ones touched the space where she'll sit.", "Green ones did neither.", "It keeps the better tries, and goes again."]],
+ ["test",   ["When a movement works, it has to prove it.", "Fourteen loose beads, instead of tea.", "Lose one, and it fails."]],
+ ["sit",    ["Only then does Shosho sit down."]],
+ ["switch", ["All of this works with one switch.", "The choices light up in turn, and one press picks.", "And while the arm is moving, any press at all stops it."]],
+ ["lips",   ["The cup stays until she says she's done."]],
+ ["made",   ["The arm, the chair, the kettle and the people began as Blender designs.", "Meshy turned each one into a finished, textured model."]],
+ ["end",    ["Mkono hasn't been built yet, and people who'd use it still need to try it.", "That comes next.", "Mkono. It learns the person it serves."]]
+]

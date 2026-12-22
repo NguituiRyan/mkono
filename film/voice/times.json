@@ -1,0 +1,150 @@
+{
+ "open": [
+  {
+   "t": "Shosho would like her tea.",
+   "f": "open0.wav",
+   "d": 1.391
+  },
+  {
+   "t": "Her arms can't lift the cup, so a robot arm has to bring it to her lips.",
+   "f": "open1.wav",
+   "d": 4.1
+  },
+  {
+   "t": "Without spilling, and without touching her.",
+   "f": "open2.wav",
+   "d": 2.174
+  }
+ ],
+ "people": [
+  {
+   "t": "But nobody sits quite like anybody else.",
+   "f": "people0.wav",
+   "d": 2.204
+  },
+  {
+   "t": "Some of us lean.",
+   "f": "people1.wav",
+   "d": 0.94
+  },
+  {
+   "t": "Some sit on a cushion.",
+   "f": "people2.wav",
+   "d": 1.242
+  },
+  {
+   "t": "Some are eleven years old.",
+   "f": "people3.wav",
+   "d": 1.379
+  },
+  {
+   "t": "One fixed movement won't do.",
+   "f": "people4.wav",
+   "d": 1.544
+  }
+ ],
+ "learn": [
+  {
+   "t": "So Mkono practises, on an empty chair, in a physics simulation.",
+   "f": "learn0.wav",
+   "d": 4.051
+  },
+  {
+   "t": "Red paths spilt the tea.",
+   "f": "learn1.wav",
+   "d": 1.375
+  },
+  {
+   "t": "Yellow ones touched the space where she'll sit.",
+   "f": "learn2.wav",
+   "d": 2.099
+  },
+  {
+   "t": "Green ones did neither.",
+   "f": "learn3.wav",
+   "d": 1.279
+  },
+  {
+   "t": "It keeps the better tries, and goes again.",
+   "f": "learn4.wav",
+   "d": 2.235
+  }
+ ],
+ "test": [
+  {
+   "t": "When a movement works, it has to prove it.",
+   "f": "test0.wav",
+   "d": 2.052
+  },
+  {
+   "t": "Fourteen loose beads, instead of tea.",
+   "f": "test1.wav",
+   "d": 2.151
+  },
+  {
+   "t": "Lose one, and it fails.",
+   "f": "test2.wav",
+   "d": 1.318
+  }
+ ],
+ "sit": [
+  {
+   "t": "Only then does Shosho sit down.",
+   "f": "sit0.wav",
+   "d": 1.794
+  }
+ ],
+ "switch": [
+  {
+   "t": "All of this works with one switch.",
+   "f": "switch0.wav",
+   "d": 1.709
+  },
+  {
+   "t": "The choices light up in turn, and one press picks.",
+   "f": "switch1.wav",
+   "d": 2.774
+  },
+  {
+   "t": "And while the arm is moving, any press at all stops it.",
+   "f": "switch2.wav",
+   "d": 2.916
+  }
+ ],
+ "lips": [
+  {
+   "t": "The cup stays until she says she's done.",
+   "f": "lips0.wav",
+   "d": 2.09
+  }
+ ],
+ "made": [
+  {
+   "t": "The arm, the chair, the kettle and the people began as Blender designs.",
+   "f": "made0.wav",
+   "d": 4.209
+  },
+  {
+   "t": "Meshy turned each one into a finished, textured model.",
+   "f": "made1.wav",
+   "d": 2.949
+  }
+ ],
+ "end": [
+  {
+   "t": "Mkono hasn't been built yet, and people who'd use it still need to try it.",
+   "f": "end0.wav",
+   "d": 4.01
+  },
+  {
+   "t": "That comes next.",
+   "f": "end1.wav",
+   "d": 1.061
+  },
+  {
+   "t": "Mkono. It learns the person it serves.",
+   "f": "end2.wav",
+   "d": 2.378
+  }
+ ]
+}
