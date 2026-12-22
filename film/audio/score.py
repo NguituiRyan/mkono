@@ -310,7 +310,7 @@ def joints():                                          # the joint angles exactl
     lay(0, 4.3, lambda x: read(R['open'], 4.07 - 1.15 + out3(x / 3.4) * 1.2, 30)); lay(4.3, S['people'], lambda x: read(R['open'], (x - 4.3) * .92, 30))
     for x0, x1, i in ((.6, 3.55, 0), (3.6, 5.4, 1), (5.4, 6.8, 2), (6.8, 8.0, 3), (8.0, 9.2, 4), (9.2, 10.4, 4), (12.2, 14.4, 5)): L = len(reps[i]) / 60; lay(S['learn'] + x0, S['learn'] + x1, lambda x, i=i, x0=x0, x1=x1, L=L: read(reps[i], np.minimum((x - S['learn'] - x0) * (L / (x1 - x0) if i < 5 else 1.9), L), 60))
     lay(EXAM, S['sit'], lambda x: read(R['exam'], x - EXAM, 60)); lay(GO, S['made'], lambda x: read(R['stop'], x - GO, 30))
-    a = say('end', 1); q0, q1 = np.array([1.4244, 0, .55, -.55]), R['open'][0]; lay(a - .4, a + 2, lambda x: q0 + (q1 - q0) * ease((x - a + .1) / 1.7)[:, None])
+    a = say('end', 1); q0, q1 = np.array([1.4244, 0, .55, -.55]), R['open'][0]; lay(a + .5, a + 2.5, lambda x: q0 + (q1 - q0) * ease((x - a - .75) / 1.5)[:, None])
     return t, ndimage.gaussian_filter1d(speed, 2.2, axis=0), fs
 def servo():                                           # four small motors: pitch and level follow each joint's real speed, silent at rest
     t, sp, fs = joints(); H = SR // 2; T = np.arange(PADN // 2) / H; r = np.random.default_rng(21); y = np.zeros((len(T), 2)); half = signal.butter(1, (700, 2600), 'bandpass', fs=H, output='sos'); K = ((150, 250, -.25, .8), (118, 300, -.05, 1.), (140, 330, .12, 1.), (190, 420, .25, .6)); hiss = signal.sosfilt(half, r.normal(0, 1, len(T)))
@@ -358,16 +358,16 @@ def make_fx():
     cue('test: 14 of 14', KEPT)
     # sit: she arrives with a line of light
     put(near, air(1.85, lambda u: 500 + 2300 * u, bump(.55, .27, .2), 5, (-.15, .15), .6), S['sit'] + .35, .115); cue('sit: the line of light', S['sit'] + .35)
-    # switch: choices light up (every 1.4 s; the last is half a second before the press), then the button and the camera turning to the arm
-    for i, k in enumerate((3, 2, 1, 0)): t = GO - .51 - 1.4 * k; put(near, modal(((740, 1, 120), (1660, .3, 200)), .06, 130 + i, .2, 2600, 30), t, .030, -.25); cue('switch: a choice lights', t)
+    # switch: choices light up (times measured from the filmed app; the last, after the stop, is barely there), then the button and the camera turning to the arm
+    for i, k in enumerate((.333, 1.233, 2.133, 3.033, 3.933, 4.833, 9.5)): t = S['switch'] + k; put(near, modal(((740, 1, 120), (1660, .3, 200)), .06, 130 + i, .2, 2600, 30), t, .030 if i < 6 else .010, -.25); cue('switch: a choice lights', t)
     for i, (t, g) in enumerate(((GO, .40), (STOP, .46), (RESUME, .24))): put(near, button(i, True), t, g, .12); put(near, button(i, False), t + .115, g * .42, .12); cue(('switch: press, bring the tea', 'switch: press, stop', 'lips: press, carry on')[i], t)
     put(near, air(1.35, lambda u: 420 + 700 * u, bump(.42, .2, .22), 6, (-.3, .25), .8), GO + .05, .13); cue('switch: camera turns to the arm', GO + .05)
     # made: the turntable, then five bars of light; the kettle rings when it turns to enamel
     for i, t in enumerate(STEPS[1:] + WIPES): j = i < 4; put(near, air(.62, lambda u: 210 + 160 * np.sin(np.pi * u), bump(.5, .19, .19), 10 + i, (.45, -.45), .7), t - (.30 if j else .42), .10); cue('made: ' + ('design' if j else 'model') + f' {i + 2 if j else i - 3} turns in', t - (.30 if j else .42))
     for i, t in enumerate(WIPES): put(near, air(.85, lambda u: 700 + 2500 * out3(u), lambda u: min(1, u / .05) * (1 - ease(u)) ** 1.3, 20 + i, (.55, -.55), .55), t + .02, .14); cue(f'made: wipe {i + 1}', t + .02)
     put(near, CLINK[1], WIPES[2] + .20, .13, -.05); cue('made: the light reaches the kettle', WIPES[2] + .20)      # the bar is half way across .20 s in
-    # end: the solid arm replaces the drawing, and the cup arrives on its hand
-    e = say('end', 1); put(near, air(1.7, lambda u: 380 + 1300 * u, bump(.5, .25, .22), 30, (.2, -.2), .7), e - .2, .11); cue('end: the solid arm arrives', e - .2); u = np.linspace(0, 1, 3001); t = e - .2 + 1.5 * float(u[np.searchsorted(ease(u), .75)]); put(near, CLINK[2], t, .085, .15); cue('end: the cup appears', t)
+    # end: a line of light climbs the drawing and leaves the solid arm behind it, the cup arrives in its hand, and then the arm folds down to its tray
+    e = say('end', 1); put(near, air(1.15, lambda u: 500 + 1900 * ease(u), bump(.5, .22, .20), 30, (.12, -.05), .55), e - .15, .12); cue('end: the line of light climbs the arm', e - .15); cue('end: the arm folds down', e + .75); u = np.linspace(0, 1, 3001); t = e - .2 + 1.5 * float(u[np.searchsorted(ease(u), .75)]); put(near, CLINK[2], t, .085, .15); cue('end: the cup appears', t)
     out = fx + near + conv(.6 * near + .5 * fx, room(12, (.55, .45, .3), .006, early=.8)) * .30; return filt(out, 'highpass', 60)
 
 # ------------------------------------------------------------------ voice: cleaned, evened out, never moved or re-pitched

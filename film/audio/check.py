@@ -39,7 +39,7 @@ for n, t, b in hits:
     o, r = onset(mu, b); print(f'   {n}: {t:.3f}  beat {1000 * (b - t):+.0f}  attack {1000 * (o - t):+.0f}' + ('' if r > 6 else '  (soft)'))
 C = json.loads((HERE / 'cues.json').read_text())['cues']; err = []; print('effects against picture, ms, attacks measured in the effects stem:')
 for c in C:
-    if any(x in c['name'] for x in ('sweep', 'camera', 'fall away', 'line of light', 'solid arm', 'turns in', 'tries draw', '14 of 14', 'beads', 'wipe')): continue
+    if any(x in c['name'] for x in ('sweep', 'camera', 'fall away', 'line of light', 'folds', 'turns in', 'tries draw', '14 of 14', 'beads', 'wipe')): continue
     o, r = onset(hi if 'cup' in c['name'] or 'kettle' in c['name'] else ef, c['picture'], .03); err.append(1000 * (o - c['picture'])) if r > 6 else None; print(f"   {c['name']}: {c['picture']:.3f} {1000 * (o - c['picture']):+.1f}{'' if r > 6 else ' (masked)'}", end=';')
 print(f'\n   worst {max(err, key=abs):+.1f} ms over {len(err)}'); ev = M.bead_events(); print(f'   beads: {len(ev)} ticks, {sum(e[3] == "meet" for e in ev)} meetings; busiest half second starts {M.EXAM + .5 * np.argmax(np.histogram([e[0] for e in ev], np.arange(0, 6.1, .5))[0]) - S["test"]:.1f} s into the shot')
 _, sp, fs = M.joints(); e = np.sqrt(ndimage.uniform_filter1d((st['fx'] ** 2).sum(1), SR // 10))[::SR // fs][:len(sp)]; duck = 1; m = slice(int(4.8 * fs), int(10.2 * fs)); print(f'   motor level follows joint speed, correlation from 4.8 to 10.2 s: {np.corrcoef(e[m], sp[m].sum(1))[0, 1]:.2f}')
