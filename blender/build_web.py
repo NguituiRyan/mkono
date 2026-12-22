@@ -1,6 +1,6 @@
 # Turns one design into a small web model. blender -b -P build_web.py -- <arm|chair|shosho|baraka|kettle>
 # Uses models/meshy/<name>.glb when it is there (the Meshy model), otherwise my own Blender design with its colours baked in.
-import bpy, sys, os, math, bmesh
+import bpy, sys, os, math, bmesh, subprocess
 from mathutils import Vector, Matrix
 name=sys.argv[-1]; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); src=os.path.join(os.environ.get('SRC') or os.path.join(ROOT,'models','meshy'),name+'.glb'); MESHY=os.path.exists(src)
 FACES={'arm':36000,'chair':38000,'shosho':26000,'baraka':20000,'kettle':20000}[name]
@@ -79,13 +79,7 @@ if name=='arm':  # cut at the joints; each barrel belongs to the part that turns
     for t,(nm,z) in enumerate([('base',0),('upper',.05),('fore',.35),('hand',.63)]):
         d=o.copy(); d.data=o.data.copy(); S.collection.objects.link(d); bm=bmesh.new(); bm.from_mesh(d.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for f in bm.faces if tag[f.index]!=t],context='FACES'); bm.to_mesh(d.data); bm.free(); d.name=nm; d.data.transform(Matrix.Translation((0,0,-z)))
         if MESHY:
-            decimate(d,int(FACES*(.14,.3,.3,.26)[t]))
-            if not t: # close the top of the foot, where the first barrel was cut out of it
-                q=bpy.data.materials.new('foot'); q.use_nodes=True; b=q.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.8,.68,.5,1); b.inputs['Roughness'].default_value=.35
-                bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.052,depth=.006,location=(0,0,.0155)); q0=bpy.context.object; q0.data.materials.append(q); bpy.ops.object.transform_apply(location=True); bpy.ops.object.select_all(action='DESELECT'); q0.select_set(True); d.select_set(True); bpy.context.view_layer.objects.active=d; bpy.ops.object.join()
-            if t: # a brass core inside the barrel, so that bending never shows the hole left by the cut
-                z0,r=M[t-1][:2]; q=bpy.data.materials.get('core') or bpy.data.materials.new('core'); q.use_nodes=True; b=q.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.5,.31,.085,1); b.inputs['Metallic'].default_value=.9; b.inputs['Roughness'].default_value=.34
-                bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=(r if t<3 else .0262)*.975,depth=2*(.04,.034,.05)[t-1],location=(0,0,z0-z),rotation=(math.pi/2,0,0)); q0=bpy.context.object; bpy.ops.object.shade_smooth_by_angle(); q0.data.materials.append(q); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); bpy.ops.object.select_all(action='DESELECT'); q0.select_set(True); d.select_set(True); bpy.context.view_layer.objects.active=d; bpy.ops.object.join()
+            decimate(d,int(FACES*(.14,.3,.3,.26)[t])) # the cut is rough here, whole face by whole face; repair.py trims it and closes the joints
         outs.append(d)
     bpy.data.objects.remove(o); bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in outs]
 else: only(o); o.name=name
@@ -96,4 +90,5 @@ if name=='arm' and os.environ.get('CHECK'): # stand-in test: its materials say w
     print('CUT area cm2, rows=true part, columns=cut into:',[[round(v,1) for v in w] for w in n])
 out=os.path.join(os.environ.get('OUT') or os.path.join(ROOT,'app','public','models'),name+'.glb')
 bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_yup=False,export_apply=True,export_vertex_color='ACTIVE' if not MESHY else 'NONE',export_image_format='WEBP' if MESHY else 'AUTO',export_draco_mesh_compression_enable=False)
+if MESHY and name in('arm','chair'): subprocess.run([os.environ.get('PYTHON') or 'python',os.path.join(ROOT,'blender','repair.py'),name,out,out],check=True) # round barrels, a clean foot, the cup's floor and pads; footplates on tubes, as their own node
 print('WEB',name,'from','Meshy' if MESHY else 'Blender design','tris',sum(tris(q) for q in bpy.context.selected_objects),'KB',os.path.getsize(out)//1024)
