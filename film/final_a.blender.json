@@ -1,0 +1,3 @@
+{"file": "blender/film.py", "samples": 24, "width": 1600, "height": 900, "scale": 100, "note": "final 1", "scenes": [
+{"name": "learn", "args": ["learn"], "frames": [0, 431], "jobs": 20, "transparent": 160}, 
+{"name": "test", "args": ["test"], "frames": [0, 310], "jobs": 14}]}

@@ -1,0 +1,2 @@
+{"jobs":1,"file":"blender/film.py","samples":16,"width":1600,"height":900,"scale":50,"scenes":[
+{"name":"lips","args":["lips"],"stills":[20,100]},{"name":"open","args":["open"],"stills":[200]},{"name":"people","args":["people"],"stills":[330]}],"note":"garden 1"}
