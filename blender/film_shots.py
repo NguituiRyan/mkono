@@ -108,7 +108,7 @@ def f_sit(t):
 APP=next((d for d in(os.path.join(ROOT,'film','app'),os.path.join(ROOT,'film','out','app')) if os.path.isdir(d)),''); PR=TL['press']
 def b_switch():
     room(); furniture(); arm(); person('shosho'); dust(); w=mottle(mat('table','7A4526',.3,0,.4),'5A3018','8F5228',7,(1,9,1)); bump(w,40,.2,3,.001,(1,12,1)); T=Z.tb=empty('table_e',None,(1.10,.93,.80)); T.rotation_euler.z=math.radians(40); box('table',(.46,.50,.028),(.03,0,-.014),w,T,.008); al=mat('alu','2A2E38',.35,.7); st=empty('tab',T,(-.05,.0,.004)); st.rotation_euler.y=math.radians(-17); box('foot',(.12,.12,.006),(-.092,0,.003),mat('foot','2A2E38',.35,.7),T,.002); box('leg',(.006,.10,.096),(-.117,0,.050),mat('leg','2A2E38',.35,.7),T,.002,(0,math.radians(24),0)); box('tablet',(.009,.285,.185),(0,0,.0925),al,st,.004); bz=mat('bezel','07090F',.08,0,1); box('bezel',(.002,.277,.177),(.0045,0,.0925),bz,st,.0009)
-    m=bpy.data.materials.new('screen'); m.use_nodes=True; N,L=nodes(m); im=N.new('ShaderNodeTexImage'); Z.im=bpy.data.images.new('app',8,8); im.image=Z.im; Z.imn=im; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Roughness'].default_value=.12; b.inputs['Emission Strength'].default_value=1.35; L.new(im.outputs[0],b.inputs['Emission Color']); me=grid([(.0062,-.1305,.0109),(.0062,.1305,.0109),(.0062,.1305,.1741),(.0062,-.1305,.1741)],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[k],'uv',v) for k,v in enumerate([(0,0),(1,0),(1,1),(0,1)])]; Z.scr=obj('screen',me,st,(0,0,0),m,False)
+    m=bpy.data.materials.new('screen'); m.use_nodes=True; N,L=nodes(m); im=N.new('ShaderNodeTexImage'); Z.im=bpy.data.images.new('app',8,8); im.image=Z.im; Z.imn=im; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Roughness'].default_value=.12; b.inputs['Emission Strength'].default_value=1.5; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=1.22; gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.28; L.new(im.outputs[0],hs.inputs['Color']); L.new(hs.outputs[0],gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); me=grid([(.0062,-.1305,.0109),(.0062,.1305,.0109),(.0062,.1305,.1741),(.0062,-.1305,.1741)],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[k],'uv',v) for k,v in enumerate([(0,0),(1,0),(1,1),(0,1)])]; Z.scr=obj('screen',me,st,(0,0,0),m,False)
     B=empty('btn',T,(.135,.075,0)); lathe('btn_b',[(0,0),(.058,0),(.06,.004),(.056,.016),(.047,.019),(.046,.012),(0,.012)],mat('btnb',COL['cobalt'],.22,0,1),B); Z.dm=mat('btnd',COL['tomato'],.18,0,1,.0001); Z.btn=lathe('btn_d',[(0,.031),(.012,.0305),(.026,.0285),(.037,.0245),(.043,.018),(.0435,.010),(0,.010)][::-1],Z.dm,B); torus('btn_r',.0475,.002,mat('btr',COL['brass'],.2,.95),B,(0,0,.0185)); Z.bt=B; tube('wire',[(-.05,-.02,.006),(-.09,-.05,.004),(-.13,-.02,.004),(-.17,.0,.004)],.0022,mat('cable','14213D',.5),B)
     m,k=glowmat('pulse','FFD27A',0,.01,1); Z.pk=k; Z.pulse=torus('pulse',.062,.0016,m,B,(0,0,.004)); Z.pulse.visible_shadow=False; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0)
 def press(t): return max((1-abs((t-p)/.16)) if abs(t-p)<.16 else 0 for p in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']))
@@ -116,7 +116,7 @@ def f_switch(t):
     fr=int(round(t*FPS)); p=next((x for x in(os.path.join(APP,f'{fr:04d}.{e}') for e in('webp','png')) if os.path.exists(x)),None)
     if p: old=Z.imn.image; Z.imn.image=bpy.data.images.load(p); bpy.data.images.remove(old)
     play(RUN['stop'],max(0,t-PR['go'])); q=ease(press(t)*1.4); Z.btn.location.z=-.0075*q; Z.dm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.02+1.6*q; since=min([t-x for x in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']) if t>=x] or [9]); s=1+.75*out3(since/.45); Z.pulse.scale=(s,s,1); Z.pk.inputs[1].default_value=0; Z.pk.inputs[2].default_value=3.2*(1-min(1,since/.45))**1.5
-    upd(); M=Z.tb.matrix_world; scr=M@Vector((-.02,0,.10)); btn=Z.bt.matrix_world.translation; a=ease(t/5.2); m=ease((t-PR['go']-.05)/1.25); A1=mixv(M@Vector((.74,.12,.36)),M@Vector((.62,.06,.31)),a); G1=mixv(M@Vector((.03,.02,.058)),M@Vector((.035,.02,.055)),a); A2=mixv((2.34,1.80,1.50),(2.20,1.70,1.46),ease((t-5.4)/5)); G2=Vector((.64,.44,.915)); foc=mixv(scr,mixv(tipw(),LIP['shosho'],.2),m); shoot(A1.lerp(A2,m),G1.lerp(G2,m),44-7*m,foc,4.5+1.1*m,t,.8); dust_at(t+60); steam_at(t+60)
+    upd(); M=Z.tb.matrix_world; scr=M@Vector((-.02,0,.10)); btn=Z.bt.matrix_world.translation; a=ease(t/5.2); m=ease((t-PR['go']-.05)/1.25); A1=mixv(M@Vector((.78,.12,.37)),M@Vector((.69,.07,.33)),a); G1=mixv(M@Vector((.03,.02,.070)),M@Vector((.032,.02,.077)),a); A2=mixv((2.34,1.80,1.50),(2.20,1.70,1.46),ease((t-5.4)/5)); G2=Vector((.64,.44,.915)); foc=mixv(scr,mixv(tipw(),LIP['shosho'],.2),m); shoot(A1.lerp(A2,m),G1.lerp(G2,m),44-7*m,foc,4.5+1.1*m,t,.8); dust_at(t+60); steam_at(t+60)
     for i,(y,z) in enumerate(((-.1305,.0109),(.1305,.0109),(.1305,.1741),(-.1305,.1741))): track(f's{i}',Z.scr.matrix_world@Vector((.0062,y,z)),fr)
     track('btn',btn+Vector((0,0,.03)),fr); track('tip',tipw(),fr); track('wrist',Z.ha.matrix_world.translation,fr)
 
@@ -126,7 +126,7 @@ def f_lips(t):
     play(RUN['stop'],t+SH['lips']['start']-SH['switch']['start']-PR['go']); upd(); k=ease(t/5.4+.05); tip=tipw(); shoot(mixv((.66,1.62,1.13),(.50,1.42,1.15),k),mixv((.15,-.05,1.085),(.12,-.04,1.095),k),56,mixv(tip,LIP['shosho'],.6),2.4,t); dust_at(t+70); steam_at(t+70); track('tip',tip,int(round(t*FPS)))
 
 # ---- made: a carousel. First the Blender designs, then the Meshy model wipes across each one
-MODELS=['arm','chair','kettle','shosho','baraka']; FIT=dict(arm=(.86,25),chair=(.68,38),kettle=(2.6,205),shosho=(.60,14),baraka=(.70,2)); R0=1.75
+MODELS=['arm','chair','kettle','shosho','baraka']; FIT=dict(arm=(1.12,68),chair=(.68,38),kettle=(2.6,205),shosho=(.60,14),baraka=(.70,2)); R0=1.75
 def design(name,parent):
     with bpy.data.libraries.load(os.path.join(ROOT,'blender','ref',name+'.blend')) as (f,t): t.objects=f.objects
     r=[]
@@ -138,13 +138,22 @@ def b_made():
     f=mottle(mat('stagef','14285E',.28,0,.5),'0F1F4A','1A3373',1.5); obj('stagefloor',grid([(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)]),None,(0,0,0),f,False); cy=mat('cyc','1C3478',.95); lathe('cyc',[(7,-.1),(7,5)],cy,None,(0,0,0),96); Z.car=empty('car'); Z.items={}; cr=mat('ped',COL['cream'],.3,0,.7); cb=mat('pedr',COL['cobalt'],.25,0,.8); br=mat('pedb',COL['brass'],.22,.95); lathe('disc',[(0,.03),(2.35,.03),(2.4,.02),(2.4,0)],mat('disc','10204C',.18,.2,.8),Z.car,(0,0,0),160); torus('discr',2.4,.012,br,Z.car,(0,0,.022),None,160)
     for i,n in enumerate(MODELS):
         th=math.radians(90+72*i); p=empty('ped_'+n,Z.car,(R0*math.cos(th),R0*math.sin(th),0)); p.rotation_euler.z=th; lathe('pd',[(0,.16),(.36,.16),(.372,.152),(.372,.05),(.39,.04),(.39,.03)],cr,p,(0,0,0),96); torus('pr',.373,.009,cb,p,(0,0,.13),None,96); turn=empty('turn_'+n,p,(0,0,.16)); k,yaw=FIT[n]; h=empty('h_'+n,turn); h.scale=(k,)*3; g=[]
-        for nm,q in model(n).items(): q.parent=h; q.location=(0,0,{'upper':.05,'fore':.35,'hand':.63}.get(nm,0)); g.append(q)
+        ml=model(n); model_parts=list(ml)
+        for nm,q in ml.items(): q.parent=h; q.location=(0,0,{'upper':.05,'fore':.35,'hand':.63}.get(nm,0)); g.append(q)
         d=design(n,h); upd(); dg=bpy.context.evaluated_depsgraph_get()
         for q in d: me=bpy.data.meshes.new_from_object(q.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); q2=bpy.data.objects.new(n+'_d',me); C.objects.link(q2); q2.parent=h; q2.matrix_local=q.matrix_local.copy(); q2['src']=q.name
+        if n=='arm':
+            from mathutils import Matrix as M_
+            J=lambda z,a:M_.Translation((0,0,z))@M_.Rotation(math.radians(a),4,'Y')@M_.Translation((0,0,-z)); up_=J(.05,-24); fo_=up_@J(.35,88); ha_=fo_@J(.62,-64); W=dict(base=M_(),upper=up_,fore=fo_,hand=ha_)
+            for nm,q in zip(model_parts,g): q.matrix_local=W.get(nm,M_())@q.matrix_local
+            for q in h.children:
+                if q in g or q in d: continue
+                P=[q.matrix_local@v.co for v in q.data.vertices]; c=sum(P,Vector())/len(P); q.matrix_local=W['hand' if c.z>.608 or (c.x>.045 and c.z>.5) else 'fore' if c.z>.334 else 'upper' if c.z>.0225 else 'base']@q.matrix_local
+            upd()
         names={q.name for q in d}; [bpy.data.objects.remove(q) for q in d]; d=[q for q in h.children if q.get('src') in names]; upd(); 
         for q in d:
             for ps in q.data.materials: ps and setattr(ps,'use_backface_culling',False)
-        P=[h.matrix_world.inverted()@q.matrix_world@Vector(v) for q in g for v in q.bound_box]; lo=[min(v[j] for v in P) for j in range(3)]; hi=[max(v[j] for v in P) for j in range(3)]; h.location=(-k*(lo[0]+hi[0])/2 if n!='arm' else 0,-k*(lo[1]+hi[1])/2,-k*lo[2]); scan(g,'X',True,'FFE2A0',.02,0); scan([q for q in d if q.type in('MESH','CURVE')],'X',False,'FFE2A0',.02,0,True); Z.items[n]=(turn,g,d,yaw)
+        P=[h.matrix_world.inverted()@q.matrix_world@Vector(v) for q in g for v in q.bound_box]; lo=[min(v[j] for v in P) for j in range(3)]; hi=[max(v[j] for v in P) for j in range(3)]; h.location=(-k*(lo[0]+hi[0])/2,-k*(lo[1]+hi[1])/2,-k*lo[2]); scan(g,'X',True,'FFE2A0',.02,0); scan([q for q in d if q.type in('MESH','CURVE')],'X',False,'FFE2A0',.02,0,True); Z.items[n]=(turn,g,d,yaw)
     m,k=glowmat('bar','FFE7B0',0,.01,1); Z.bark=k; Z.bar=box('bar',(.0035,.0035,1.0),(0,R0+.40,.68),m,None,0); Z.bar.visible_shadow=False
     light('AREA','k',(2.2,4.6,2.7),(0,R0,.45),190,'FFE4BD',1.3); light('AREA','f',(-2.6,4.2,1.5),(0,R0,.5),60,'BFD4FF',1.6); light('SPOT','rim',(-1.1,.0,2.6),(0,R0,.5),260,'9FC2FF',.15,1.0); light('SPOT','rim2',(1.5,.2,2.2),(0,R0,.5),200,'FFC98A',.15,1.0); light('SPOT','bgs',(0,1,3.6),(0,-6.8,1.2),900,'6C93FF',.5,1.9); Z.bg=world(.22)
 STEP=SH['made'].get('steps') or [.45,1.25,2.0,2.8,3.6]; WIPE=SH['made'].get('wipes') or [4.9,5.9,6.8,7.7,8.6]
@@ -167,10 +176,10 @@ def f_made(t):
 # ---- end: a drawing of the arm (it has not been built), then the arm on its tray and the name
 def b_end():
     room(); furniture(False); arm(); dust(); bpy.ops.object.select_all(action='DESELECT'); m,k=glowmat('holo','7FC4FF',2.4,2.0,.03); Z.hk=k; Z.holo=[]
-    for e,o in((Z.base,'base'),(Z.up,'upper'),(Z.fo,'fore'),(Z.ha,'hand')): q=Z.arm[o].copy(); q.data=Z.arm[o].data.copy(); q.data.materials.clear(); q.data.materials.append(m); [setattr(f,'material_index',0) for f in q.data.polygons]; C.objects.link(q); q.parent=e; q.visible_shadow=False; Z.holo.append(q)
-    Z.solid=[o for o in Z.arm.values()]; scan(Z.solid,width=.03); Z.extra=[o for o in Z.cup.children]; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0); Z.st=[o for o in bpy.data.objects if o.name.startswith('steam')]
+    for e,o in((Z.base,'base'),(Z.up,'upper'),(Z.fo,'fore'),(Z.ha,'hand')): q=Z.arm[o].copy(); q.data=Z.arm[o].data.copy(); q.data.materials.clear(); q.data.materials.append(m); [setattr(f,'material_index',0) for f in q.data.polygons]; C.objects.link(q); q.parent=e; q.visible_shadow=False; vn=np.empty(len(q.data.vertices)*3,'f'); vc=vn.copy(); q.data.vertices.foreach_get('co',vc); q.data.vertices.foreach_get('normal',vn); q.data.vertices.foreach_set('co',vc+.0009*vn); q.data.update(); Z.holo.append(q)
+    Z.solid=[o for o in Z.arm.values()]; scan(Z.solid,width=.03); scan(Z.holo,flip=True,width=.004); Z.extra=[o for o in Z.cup.children]; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0); Z.st=[o for o in bpy.data.objects if o.name.startswith('steam')]
 def f_end(t):
-    a=say('end',1,'a'); T=say('end',2,'a'); k=ease((t-a+.2)/1.5); play(RUN['open'],0 if t<T-.2 else 0); q0=np.array([1.0744+.35,.0,.55,-.55]); q1=at(RUN['open']['q'],0,4,30); s=ease((t-a+.1)/1.7); pose(q0*(1-s)+q1*s); night(1-k); cut(Z.solid,.70+.85*k); hide(Z.solid,k<=0); hide(Z.holo,k>=1); dim((None,Z.hk),2.6*(1-k)); 
+    a=say('end',1,'a'); T=say('end',2,'a'); k=ease((t-a+.2)/1.5); play(RUN['open'],0 if t<T-.2 else 0); q0=np.array([1.0744+.35,.0,.55,-.55]); q1=at(RUN['open']['q'],0,4,30); s=ease((t-a-.75)/1.5); pose(q0*(1-s)+q1*s); night(1-k); kc=ease((t-a+.15)/1.15); cut(Z.solid,.70+.85*kc); cut(Z.holo,.70+.85*kc); hide(Z.solid,kc<=0); hide(Z.holo,kc>=1); dim((None,Z.hk),2.6); 
     for o in Z.extra+Z.st: o.hide_render=k<.75
     Z.kettle.hide_render=False; upd(); u=ease(t/5.6); v=ease((t-a+.1)/2.6); th=math.radians(62-26*u); e1=Vector((.40+1.75*math.cos(th),-.24+1.75*math.sin(th),1.16)); g1=Vector((.40,-.02,1.10)); e2=mixv((1.95,1.0,1.12),(1.86,1.06,1.13),ease((t-6)/6)); g2=Vector((.42,.33,.93)); shoot(e1.lerp(e2,v),g1.lerp(g2,v),46-4*v,Vector((.36,-.26,1.05)).lerp(Vector((.45,-.02,.85)),v),4,t); dust_at(t+80); steam_at(t+80); fr=int(round(t*FPS))
     for nm,e in(('sh',Z.up),('el',Z.fo),('wr',Z.ha),('cup',Z.cup)): track(nm,e.matrix_world.translation,fr)
