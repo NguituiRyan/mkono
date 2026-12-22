@@ -1,0 +1,12 @@
+{"file": "blender/film.py", "samples": 14, "width": 1440, "height": 810, "scale": 45, "note": "draft 1", "scenes": [
+{"name": "open", "args": ["open"], "frames": [0, 311], "jobs": 3}, 
+{"name": "people", "args": ["people"], "frames": [0, 361], "jobs": 3}, 
+{"name": "learn", "args": ["learn"], "frames": [0, 431], "jobs": 9, "transparent": 160}, 
+{"name": "test", "args": ["test"], "frames": [0, 310], "jobs": 3}, 
+{"name": "sit", "args": ["sit"], "frames": [0, 87], "jobs": 1}, 
+{"name": "switch", "args": ["switch"], "frames": [0, 308], "jobs": 3}, 
+{"name": "lips", "args": ["lips"], "frames": [0, 143], "jobs": 1}, 
+{"name": "made", "args": ["made"], "frames": [0, 340], "jobs": 3}, 
+{"name": "end", "args": ["end"], "frames": [0, 354], "jobs": 3}, 
+{"name": "hq_people", "args": ["people"], "frames": [150, 179], "jobs": 3, "scale": 100, "samples": 24}, 
+{"name": "hq_learn", "args": ["learn"], "frames": [170, 199], "jobs": 5, "scale": 100, "samples": 24, "transparent": 160}]}
