@@ -1,10 +1,8 @@
 # Where the callout points are in every frame, for all nine shots, without rendering a picture (one job, a few minutes).
-# Start it by pushing a change to film/hf.tracks.json on the `film` branch. Artifact: tracks/<shot>-track.json
+# Start it by hand (workflow_dispatch). Pushes no longer start it.
 name: film-tracks
 on:
-  push:
-    branches: [film]
-    paths: [film/hf.tracks.json]
+  workflow_dispatch: # by hand only. The film has used its cloud hours, see film/HOURS.md
 permissions:
   contents: read
 jobs:

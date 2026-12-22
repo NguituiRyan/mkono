@@ -27,11 +27,11 @@ Every movement in the film is a recorded run from the simulator. `film/record_al
 
 ## Made with
 
-- **[Meshy](https://www.meshy.ai)** turned the five Blender designs (arm, wheelchair, kettle, Shosho and Baraka) into the finished, textured models. The models are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **[Meshy](https://www.meshy.ai)** turned the five Blender designs into the finished, textured models: `arm.glb`, `chair.glb`, `kettle.glb`, `shosho.glb` and `baraka.glb` in `app/public/models/`. All five came from Meshy's free plan, so they are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with credit to Meshy. They were then cleaned up in Blender, and the arm was split into moving parts.
 - **Blender** for the designs, the clean-up and the film.
 - **Claude Code** (Anthropic) wrote most of the code, working with Ryan Nguitui.
 - **Kokoro**, a computer voice, reads the narration.
 
-The code is under the MIT License.
+The code is under the [MIT License](LICENSE). The models, fonts, GSAP and the film's pictures and sound have their own terms, listed in [NOTICE.md](NOTICE.md).
 
 By Ryan Nguitui. Demo built by [Rytrix](https://rytrix.co.ke).

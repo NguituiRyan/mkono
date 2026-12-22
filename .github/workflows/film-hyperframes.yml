@@ -1,11 +1,8 @@
 # Renders a HyperFrames film on GitHub's free Linux runners: N parallel time ranges, then one joined 1080p file.
-# Start it by pushing a change to film/hf.render.json on the `film` branch (or by workflow_dispatch if this file is on the default branch).
+# Start it by hand (workflow_dispatch). Pushes no longer start it.
 name: film-hyperframes
 on:
-  push:
-    branches: [film]
-    paths: [film/hf.render.json]
-  workflow_dispatch:
+  workflow_dispatch: # by hand only. The film has used its cloud hours, see film/HOURS.md
 permissions:
   contents: read
   actions: read

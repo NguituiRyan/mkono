@@ -1,9 +1,7 @@
-# Films the live app for the tablet. Push a change to film/app.run.json: {"url":"https://mkono.rytrix.co.ke/","note":"take 1"}
+# Films the live app for the tablet. Reads film/app.run.json: {"url":"https://mkono.rytrix.co.ke/","note":"take 1"}
 name: film-app
 on:
-  push:
-    branches: [film]
-    paths: [film/app.run.json]
+  workflow_dispatch: # by hand only. The film has used its cloud hours, see film/HOURS.md
 permissions:
   contents: read
 jobs:

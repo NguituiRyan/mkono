@@ -1,11 +1,8 @@
 # Renders Blender scenes on GitHub's free Linux runners: every scene split over N jobs, frames joined into one clip per scene.
-# Start it by pushing a new or changed film/<name>.blender.json to the `film` branch.
+# Start it by hand (workflow_dispatch). Pushes no longer start it.
 name: film-blender
 on:
-  push:
-    branches: [film]
-    paths: ['film/*.blender.json']
-  workflow_dispatch:
+  workflow_dispatch: # by hand only. The film has used its cloud hours, see film/HOURS.md
 permissions:
   contents: read
 concurrency:
