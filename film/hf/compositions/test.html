@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Mkono: test</title></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; inset: 0; overflow: hidden; }
+        #test-fall { left: 1080px; top: 470px; width: 1300px; height: 800px; }
+        #test-fall2 { left: 1130px; top: 20px; width: 960px; height: 960px; }
+        #test-a { left: 1262px; top: 676px; font-size: 104px; }
+        #test-a span.l { display: block; }
+        #test-n { left: 1410px; top: 372px; width: 400px; text-align: center; font-size: 210px; }
+        #test-of { left: 1410px; top: 566px; width: 400px; text-align: center; font-size: 72px; }
+      </style>
+      <div id="root" data-composition-id="test" data-start="0" data-width="1920" data-height="1080" data-duration="10.366666">
+        <div id="test-world" class="world">
+        <!-- picture:start -->
+        <img id="test-pic0" class="clip pic" src="assets/plates/test-75.jpg" alt="" data-start="0.0" data-duration="4.083" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="test-pic1" class="clip pic" src="assets/plates/test-170.jpg" alt="" data-start="4.083" data-duration="3.334" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="test-pic2" class="clip pic" src="assets/plates/test-275.jpg" alt="" data-start="7.417" data-duration="2.95" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <!-- picture:end -->
+        </div>
+        <div id="test-fall" class="fall"></div>
+        <div id="test-fall2" class="fall"></div>
+        <canvas id="test-draw" class="draw" width="1920" height="1080"></canvas>
+
+        <h1 id="test-a" class="t"><span class="l"><span class="w">Lose</span> <span class="w hot">one,</span></span><span class="l"><span class="w">and</span> <span class="w">it</span> <span class="w">fails.</span></span></h1>
+        <p id="test-n" class="t num hot">14</p>
+        <p id="test-of" class="t">of 14</p>
+      </div>
+      <script>
+        (() => {
+          const tl = gsap.timeline({ paused: true }), D = 10.366666;
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, path, thread, pt, ORDER, TAU } = Mk;
+          const N = 14, FROM = 2.82, EACH = 2.1 / (N - 1), SX = 1792, S0 = 76, SR = 19, CX = 1610, CY = 512, RING = 232, CURL = 8.62, DONE = 9.06, HAND = D - 0.34;
+          const pick = (i) => FROM + i * EACH, col = (i) => ORDER[i % 5];
+          // "Lose one, and it fails": each word is dropped, hits, and stays
+          tl.fromTo("#test-fall", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 5.1).to("#test-fall", { opacity: 0, duration: 0.4 }, 7.9);
+          const say = [5.38, 5.56, 5.74, 5.92, 6.16];
+          gsap.utils.toArray("#test-a .w").forEach((w, i) => { const t = say[i]; gsap.set(w, { opacity: 0 }); tl.set(w, { opacity: 1 }, t - 0.17);
+            tl.fromTo(w, { y: -330 }, { y: 0, duration: 0.17, ease: "power2.in" }, t - 0.17).to(w, { scaleY: 0.86, scaleX: 1.05, transformOrigin: "50% 100%", duration: 0.04, ease: "power1.out" }, t).to(w, { scaleY: 1, scaleX: 1, duration: 0.16, ease: "back.out(2.4)" }, t + 0.04); });
+          tl.to("#test-a", { opacity: 0, y: 46, duration: 0.22, ease: "power2.in" }, 8.02);
+          tl.fromTo("#test-fall2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 8.6).to("#test-fall2", { opacity: 0, duration: 0.25 }, D - 0.4);
+          gsap.set(["#test-n", "#test-of"], { opacity: 0 });
+          tl.set("#test-n", { opacity: 1 }, 9.05).fromTo("#test-n", { scale: 0.3 }, { scale: 1, duration: 0.26, ease: "back.out(1.9)" }, 9.02).set("#test-of", { opacity: 1 }, 9.14).fromTo("#test-of", { scale: 0.5, y: -30 }, { scale: 1, y: 0, duration: 0.24, ease: "back.out(1.6)" }, 9.14);
+          tl.to(["#test-n", "#test-of"], { scale: 0.2, opacity: 0, duration: 0.14, ease: "power2.in" }, HAND - 0.06);
+          // the strand: a straight string at the edge of the picture, which later bends round into a bracelet
+          Mk.strand = (t) => {
+            const u = E.io(ramp(t, CURL, DONE)), gap = lerp(SR * 2.02, (TAU * RING) / N, u), len = gap * N, kap = (TAU / len) * u, c = pt("test", "cup", t), l = pt("test", "cup", t - 0.13), push = c && l ? clamp((c.x - l.x) * 0.5, -26, 26) * (1 - u) : 0;
+            const P = []; let x = 0, y = 0, a = Math.PI / 2 - kap * len * 0.5 + 0; const n = N * 6, ds = len / n; P.push([0, 0]);
+            for (let i = 0; i < n; i++) { a += kap * ds * 0.5; x += Math.cos(a) * ds; y += Math.sin(a) * ds; a += kap * ds * 0.5; P.push([x, y]); }
+            const m = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), tx = lerp(SX, CX, u), ty = lerp(S0 + 34 + len / 2, CY, u);
+            return { u, gap, p: path(P.map((q, i) => { const s = i / n; return [q[0] - m[0] + tx + push * s * s, q[1] - m[1] + ty]; })) };
+          };
+          scene("test", {
+            canvas: "test-draw", blur: [[CURL, DONE]],
+            draw(t, x) {
+              if (t > HAND) return; // the ring now belongs to the cut
+              const on = E.out5(ramp(t, 2.42, 2.8)); if (on <= 0) return;
+              const S = Mk.strand(t), up = (1 - on) * -760, top = S.p.at(0);
+              x.save(); x.translate(0, up);
+              if (S.u < 1) thread(x, hang(SX + 24, -60, top.x, top.y, 0, 0, 12), { w: 4, alpha: 1 - ramp(S.u, 0.0, 0.25) });
+              thread(x, S.p, { w: 4 }); if (S.u < 0.02) { const e = S.p.at(S.p.len); bead(x, e.x, e.y + 6, 9, "cream", Math.PI / 2, { cord: 0 }); }
+              x.restore();
+              let knock = 0; for (let i = 0; i < N; i++) { const a = pick(i) + 0.4; if (t > a && t < a + 0.5) knock += ring(t - a, 8, 12); }
+              for (let i = 0; i < N; i++) { // each bead in the cup is counted: its twin jumps out and drops onto the string
+                const a = pick(i), u = ramp(t, a, a + 0.4), slot = S.p.at(S.p.len - S.gap * (i + 0.5)); if (u <= 0) continue;
+                if (u < 1) { const b = pt("test", "b" + i, a), k = E.io(u), rise = Math.sin(Math.PI * Math.min(1, u * 1.02)) * 250, bx = lerp(b.x, slot.x, k), by = lerp(b.y, slot.y, u * u) - rise * (1 - u * 0.4), r = lerp(26.5 / b.z, SR, E.out3(u)); bead(x, bx, by, r, col(i), lerp(0.6, Math.PI / 2, k), { cord: 0, alpha: ramp(u, 0, 0.08) }); }
+                else bead(x, slot.x, slot.y + knock * 2.4 * (S.u ? 0 : 1), lerp(SR, 27, S.u), col(i), slot.a, { w: 4 });
+              }
+              // and its number sits on the bead itself
+              x.font = '800 62px "Bricolage Grotesque"'; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+              for (let i = 0; i < N; i++) { const a = pick(i), life = t - a; if (life < 0 || life > 0.74) continue; const b = pt("test", "b" + i, t), s = life < 0.12 ? lerp(1.7, 1, E.out3(life / 0.12)) : 1, al = ramp(life, 0, 0.05) * (1 - ramp(life, 0.6, 0.74)); x.save(); x.globalAlpha = al; x.translate(b.x, b.y + 3); x.scale(s, s); x.lineWidth = 11; x.strokeStyle = "rgba(20,33,61,.9)"; x.strokeText(String(i + 1), 0, 0); x.fillStyle = "#f3e4c4"; x.fillText(String(i + 1), 0, 0); x.restore(); }
+            },
+          });
+          window.__timelines["test"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Mkono: people</title></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; inset: 0; overflow: hidden; }
+
+        #people-fall { left: 120px; top: -260px; width: 960px; height: 800px; }
+        #people-fall2 { left: 1040px; top: -200px; width: 1240px; height: 980px; }
+        .gap { left: 392px; top: 104px; font-size: 112px; }
+        .gap small { font-size: 0.66em; letter-spacing: -0.02em; }
+        #people-who { left: 1496px; top: 440px; font-size: 68px; }
+        #people-end { left: 1424px; top: 84px; font-size: 98px; }
+        #people-end span.l { display: block; }
+      </style>
+      <div id="root" data-composition-id="people" data-start="0" data-width="1920" data-height="1080" data-duration="12.066667">
+        <div id="people-world" class="world">
+        <!-- picture:start -->
+        <img id="people-pic0" class="clip pic" src="assets/plates/people-90.jpg" alt="" data-start="0.0" data-duration="4.417" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="people-pic1" class="clip pic" src="assets/plates/people-175.jpg" alt="" data-start="4.417" data-duration="2.183" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="people-pic2" class="clip pic" src="assets/plates/people-221.jpg" alt="" data-start="6.6" data-duration="2.833" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="people-pic3" class="clip pic" src="assets/plates/people-345.jpg" alt="" data-start="9.433" data-duration="2.634" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <!-- picture:end -->
+        </div>
+
+        <div id="people-fall" class="fall"></div>
+        <div id="people-fall2" class="fall"></div>
+        <canvas id="people-draw" class="draw" width="1920" height="1080"></canvas>
+
+        <p id="people-g0" class="t gap"><span id="people-n0" class="num hot">7</span> <small>cm off</small></p>
+        <p id="people-g1" class="t gap"><span id="people-n1" class="num hot">9</span> <small>cm off</small></p>
+        <p id="people-g2" class="t gap"><span id="people-n2" class="num hot">13</span> <small>cm off</small></p>
+        <p id="people-who" class="t">Baraka, 11</p>
+        <h1 id="people-end" class="t"><span class="l"><span class="w">One</span> <span class="w hot">fixed</span></span><span class="l"><span class="w">movement</span></span><span class="l"><span class="w">won't</span> <span class="w">do.</span></span></h1>
+      </div>
+      <script>
+        (() => {
+          const tl = gsap.timeline({ paused: true }), D = 12.066667;
+
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, thread, pt, seen, ORDER } = Mk;
+          // each miss: when the beads start to thread on, when they let go, and how many centimetres
+          const G = [{ on: 3.42, off: 4.56, n: 7 }, { on: 5.42, off: 6.76, n: 9 }, { on: 7.86, off: 9.24, n: 13 }];
+          G.forEach((g, i) => { gsap.set("#people-g" + i, { opacity: 0 }); tl.set("#people-g" + i, { opacity: 1 }, g.on).set("#people-g" + i, { opacity: 0 }, g.off + 0.12); tl.fromTo("#people-g" + i, { scale: 0.86, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.34, ease: "back.out(2.2)" }, g.on); tl.to("#people-g" + i, { y: 26, scaleY: 0.2, duration: 0.12, ease: "power2.in" }, g.off); });
+          tl.fromTo("#people-fall", { opacity: 0 }, { opacity: 0.92, duration: 0.5 }, 3.1).to("#people-fall", { opacity: 0, duration: 0.5 }, 9.2);
+          tl.fromTo("#people-who", { opacity: 0, clipPath: "inset(-20% 100% -40% -5%)" }, { opacity: 1, clipPath: "inset(-20% -5% -40% -5%)", duration: 0.34, ease: "power2.out" }, 8.06).to("#people-who", { opacity: 0, duration: 0.16 }, 9.22);
+          // the last line arrives like the arm does: every word makes the same stiff move and stops dead
+          tl.fromTo("#people-fall2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9.2);
+          const say = [9.42, 9.62, 9.86, 10.28, 10.54];
+          gsap.utils.toArray("#people-end .w").forEach((w, i) => { gsap.set(w, { opacity: 0 }); tl.set(w, { opacity: 1 }, say[i] - 0.1); tl.fromTo(w, { x: 150 }, { x: 0, duration: 0.13, ease: "none" }, say[i] - 0.1); });
+          const cm = (g, t) => clamp(Math.ceil((t - g.on - 0.05) / 0.055), 0, g.n); // one bead, one centimetre
+          scene("people", {
+            canvas: "people-draw", blur: [[4.55, 5.0], [6.75, 7.2], [9.23, 9.7]],
+            dom(t) { G.forEach((g, i) => { el("people-n" + i).textContent = Math.max(1, cm(g, t)); }); },
+            draw(t, x) {
+              const T = pt("people", "tip", t), L = pt("people", "lip", t); if (!T || !L) return;
+              G.forEach((g, i) => {
+                if (t < g.on - 0.3 || t > g.off + 0.7) return;
+                const grow = E.out3(ramp(t, g.on - 0.3, g.on + 0.12)), go = t - g.off, held = go < 0, vis = Math.min(seen(T), seen(L));
+                // the gap itself: a taut thread from the straw to the lips
+                const gx = L.x - T.x, gy = L.y - T.y, len = Math.hypot(gx, gy) || 1, bow = Math.min(12, len * 0.08), gap = hang(T.x, T.y, T.x + gx * grow, T.y + gy * grow, 0, Math.abs(gy) > Math.abs(gx) ? -bow : 0, 20);
+                const fade = vis * (held ? 1 : 1 - ramp(go, 0, 0.12));
+                thread(x, gap, { w: 3.4, alpha: fade });
+                bead(x, T.x, T.y, 9, "tomato", Math.atan2(gy, gx), { alpha: fade * grow, cord: 0 }); bead(x, T.x + gx * grow, T.y + gy * grow, 9, "cobalt", Math.atan2(gy, gx), { alpha: fade * grow, cord: 0 });
+                // from the middle of the gap a slack thread runs to the number, and carries one bead for every centimetre
+                const m = gap.at(gap.len * 0.5), late = pt("people", "lip", t - 0.1), sway = clamp((L.x - late.x) * 0.9, -30, 30) + 10 * ring(t - g.on, 2.2, 3.2);
+                const ax = 398, ay = 250, run = E.out3(ramp(t, g.on - 0.22, g.on + 0.16)), full = hang(ax, ay, m.x, m.y, 34 + 5 * ring(t - g.on - 0.2, 3, 4), sway, 60, 0.42);
+                if (held) thread(x, full, { from: full.len * (1 - run), alpha: vis, w: 4 });
+                else thread(x, hang(ax, ay + 700 * E.in2(go / 0.5), lerp(m.x, ax + 260, E.out3(go / 0.3)), m.y + 900 * E.in2(go / 0.5), 60, 0), { alpha: 1 - ramp(go, 0.2, 0.45), w: 4 });
+                const r = 14.5; bead(x, ax, held ? ay : ay + 700 * E.in2(go / 0.5), 7, "cream", 0, { cord: 0, alpha: grow });
+                for (let k = 0; k < g.n; k++) {
+                  const at = g.on + 0.05 + k * 0.055, u = ramp(t, at - 0.2, at), slot = 26 + k * r * 2.02; if (u <= 0) continue;
+                  const d = lerp(full.len, slot, E.in2(u) * 0.35 + u * 0.65) + 3 * ring(t - at, 9, 14), p = full.at(d), f = Math.max(0, go - (g.n - k) * 0.012);
+                  bead(x, p.x + f * (30 + k * 9), p.y + 1700 * f * f, r, ORDER[(k + i) % 5], p.a + f * 9, { w: 4, alpha: 1 });
+                }
+              });
+              // Baraka's name hangs from his shoulder: a fixed step from his lips, scaled by how near he is
+              const s = 1.46 / L.z, sx = L.x + 372 * s, sy = L.y + 150 * s, w = E.out3(ramp(t, 7.9, 8.2)) * (t < 9.22 ? 1 : 1 - E.in3(ramp(t, 9.22, 9.4)));
+              if (t > 7.9 && w > 0) { const p = hang(sx, sy, lerp(sx, 1486, w), lerp(sy, 486, w), 40 + 8 * ring(t - 8.1, 2.6, 4), 0); thread(x, p); bead(x, sx, sy, 13 * Math.min(1, w * 2), "mustard", p.at(0).a); }
+            },
+          });
+          window.__timelines["people"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

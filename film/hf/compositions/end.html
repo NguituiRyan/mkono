@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Mkono: end</title></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; inset: 0; overflow: hidden; }
+        #end-fall { left: 760px; top: -200px; width: 1500px; height: 1300px; }
+        #end-calm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(1150px 820px at 1500px 610px, rgba(8, 32, 32, 0.78), rgba(8, 32, 32, 0.6) 45%, rgba(8, 32, 32, 0) 100%); }
+        .cm { font-size: 104px; }
+        #end-30 { left: 1096px; top: 640px; }
+        #end-28 { left: 1156px; top: 232px; }
+        .cm small { font-size: 0.6em; }
+        #end-sim { left: 1400px; top: 386px; font-size: 70px; line-height: 1.08; }
+        #end-sim span.l { display: block; }
+        #end-tag { left: 1060px; top: 516px; font-size: 57px; }
+        #end-url { left: 1062px; top: 606px; font-size: 48px; font-weight: 700; color: var(--mustard); }
+        #end-s1 { left: 1062px; top: 706px; width: 800px; font-size: 34px; white-space: normal; text-wrap: balance; }
+        #end-s2 { left: 1062px; top: 806px; width: 800px; font-size: 34px; white-space: normal; }
+      </style>
+      <div id="root" data-composition-id="end" data-start="0" data-width="1920" data-height="1080" data-duration="11.833334">
+        <div id="end-world" class="world">
+        <!-- picture:start -->
+        <img id="end-pic0" class="clip pic" src="assets/plates/end-90.jpg" alt="" data-start="0.0" data-duration="4.25" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="end-pic1" class="clip pic" src="assets/plates/end-165.jpg" alt="" data-start="4.25" data-duration="3.833" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="end-pic2" class="clip pic" src="assets/plates/end-320.jpg" alt="" data-start="8.083" data-duration="3.75" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <!-- picture:end -->
+        </div>
+        <div id="end-fall" class="fall"></div>
+        <div id="end-calm"></div>
+        <canvas id="end-draw" class="draw" width="1920" height="1080"></canvas>
+
+        <p id="end-28" class="t cm"><span class="num">28</span> <small>cm</small></p>
+        <p id="end-30" class="t cm"><span class="num">30</span> <small>cm</small></p>
+        <h1 id="end-sim" class="t"><span class="l">A simulation.</span><span class="l hot">Not built yet.</span></h1>
+        <h2 id="end-tag" class="t"><span class="w">It</span> <span class="w">learns</span> <span class="w">the</span> <span class="w">person</span> <span class="w">it</span> <span class="w">serves.</span></h2>
+        <p id="end-url" class="s">mkono.rytrix.co.ke</p>
+        <p id="end-s1" class="s">This is a simulation. The arm hasn't been built, and it isn't a medical device.</p>
+        <p id="end-s2" class="s">Made with Blender, Meshy (models CC BY 4.0), MuJoCo and Claude Code. Voice: Kokoro, a computer voice.</p>
+      </div>
+      <script>
+        (() => {
+          const tl = gsap.timeline({ paused: true }), D = 11.833334;
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, path, thread, pt, strungName, ORDER } = Mk;
+          // each measure: the two joints it spans, how many beads (one for every centimetre), when it starts, and where its label is
+          const M = [{ a: "sh", b: "el", n: 30, at: 0.62, id: "#end-30", lx: 1080, ly: 706, dx: 150 }, { a: "el", b: "wr", n: 28, at: 1.35, id: "#end-28", lx: 1140, ly: 298, dx: 150 }], OFF = 4.2;
+          tl.fromTo("#end-fall", { opacity: 0 }, { opacity: 0.8, duration: 0.6 }, 0.5).to("#end-fall", { opacity: 0, duration: 0.4 }, 4.2);
+          M.forEach((m) => { gsap.set(m.id, { opacity: 0 }); tl.set(m.id, { opacity: 1 }, m.at + 0.5).fromTo(m.id, { x: -40, scaleX: 0.7, transformOrigin: "0% 50%" }, { x: 0, scaleX: 1, duration: 0.26, ease: "power3.out" }, m.at + 0.5).to(m.id, { opacity: 0, duration: 0.16 }, OFF); });
+          // "A simulation. Not built yet.": written in light and left unfinished: outline first, then it fills
+          gsap.set("#end-sim", { opacity: 0 }); tl.set("#end-sim", { opacity: 1 }, 1.55).fromTo("#end-sim .l", { color: "rgba(243,228,196,0)", webkitTextStroke: "2px rgba(243,228,196,.95)" }, { webkitTextStroke: "2px rgba(243,228,196,0)", duration: 0.45, ease: "power1.in", stagger: 0.12 }, 1.62).to("#end-sim .l", { color: (i) => (i ? "#f2a81d" : "#f3e4c4"), duration: 0.45, ease: "power1.in", stagger: 0.12 }, 1.62);
+          tl.to("#end-sim", { opacity: 0, duration: 0.18 }, OFF + 0.02);
+          // the end card
+          tl.fromTo("#end-calm", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 6.45);
+          const say = [7.7, 7.86, 8.18, 8.28, 8.66, 8.76];
+          gsap.utils.toArray("#end-tag .w").forEach((w, i) => { gsap.set(w, { opacity: 0 }); tl.set(w, { opacity: 1 }, say[i] - 0.06).fromTo(w, { y: -34, rotation: -5 }, { y: 0, rotation: 0, duration: 0.26, ease: "back.out(1.8)" }, say[i] - 0.06); });
+          gsap.set(["#end-url", "#end-s1", "#end-s2"], { opacity: 0 }); tl.fromTo("#end-url", { opacity: 0, clipPath: "inset(-20% 100% -40% -2%)" }, { opacity: 1, clipPath: "inset(-20% -4% -40% -2%)", duration: 0.4, ease: "power2.out" }, 8.7);
+          tl.fromTo("#end-s1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.86).fromTo("#end-s2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.98);
+          scene("end", {
+            canvas: "end-draw", blur: [[OFF, 4.75], [6.6, 7.5]],
+            draw(t, x) {
+              if (t < OFF + 0.7) M.forEach((m, k) => {
+                const A = pt("end", m.a, t), B = pt("end", m.b, t); if (!A || !B || t < m.at - 0.1) return;
+                const go = Math.max(0, t - OFF), ax = A.x + m.dx, ay = Math.min(A.y, 1010), bx = B.x + m.dx, by = B.y, u = ramp(t, m.at - 0.1, m.at + 0.12), v = 1 - ramp(go, 0, 0.18);
+                // a taut string beside the section, tied across to each joint
+                [[A, ax, A.y], [B, bx, by]].forEach(([p, qx, qy]) => { const q = lerp(p.x, qx, E.out3(u)); thread(x, hang(p.x, p.y, q, qy, 5, 0, 10), { w: 3, alpha: v * 0.9 }); bead(x, p.x, p.y, 9, "cobalt", 0, { cord: 0, alpha: v * E.out3(u) }); });
+                const L = hang(bx, by, ax, A.y, 0, 7 * ring(t - m.at - 0.6, 5, 6), 40), r = Math.min(9.5, L.len / m.n / 2.02), step = L.len / m.n; thread(x, L, { w: 3, alpha: v * u });
+                for (let i = 0; i < m.n; i++) { // they run down the string and stack from the bottom: count them, one is a centimetre
+                  const a = m.at + 0.02 + i * 0.013, s = ramp(t, a, a + 0.2); if (s <= 0) continue; const d = lerp(0, L.len - step * (i + 0.5), E.in2(s)), q = L.at(d), f = Math.max(0, go - (i % 7) * 0.012);
+                  if (q.y + 1500 * f * f < 1120) bead(x, q.x + f * ((i * 37) % 90), q.y + 1500 * f * f, r, (i + 1) % 10 === 0 ? "mustard" : ["cream", "tomato", "cobalt"][i % 3], q.a, { cord: 0, shadow: 0.7 });
+                }
+                const c = L.at(L.len * 0.5), w = E.out3(ramp(t, m.at + 0.36, m.at + 0.56)); if (w > 0) { const P = hang(c.x + r, c.y, lerp(c.x + r, m.lx, w), lerp(c.y, m.ly, w), 12, 0, 20); thread(x, P, { w: 4, alpha: v }); }
+              });
+              strungName(x, t, { text: "Mkono", px: 214, x: 1062, y: 470, lead: 78, bead: 15, at: 6.88 });
+            },
+          });
+          window.__timelines["end"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

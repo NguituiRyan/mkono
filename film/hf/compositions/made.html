@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Mkono: made</title></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; inset: 0; overflow: hidden; }
+        .made { font-size: 74px; top: 74px; }
+        #made-m { right: 1340px; }
+        #made-b { left: 1340px; }
+        .who { left: 760px; width: 400px; text-align: center; top: 62px; font-size: 46px; }
+      </style>
+      <div id="root" data-composition-id="made" data-start="0" data-width="1920" data-height="1080" data-duration="11.366666">
+        <div id="made-world" class="world">
+        <!-- picture:start -->
+        <img id="made-pic0" class="clip pic" src="assets/plates/made-45.jpg" alt="" data-start="0.0" data-duration="3.0" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="made-pic1" class="clip pic" src="assets/plates/made-135.jpg" alt="" data-start="3.0" data-duration="2.417" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="made-pic2" class="clip pic" src="assets/plates/made-190.jpg" alt="" data-start="5.417" data-duration="1.666" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="made-pic3" class="clip pic" src="assets/plates/made-235.jpg" alt="" data-start="7.083" data-duration="2.334" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <img id="made-pic4" class="clip pic" src="assets/plates/made-330.jpg" alt="" data-start="9.417" data-duration="1.95" data-track-index="0" data-color-grading='{"intensity":1,"adjust":{"contrast":0.04,"highlights":-0.05,"shadows":0.03,"temperature":0.02,"vibrance":0.06},"details":{"vignette":0.14,"vignetteFeather":0.85,"grain":0.04,"grainSize":0.12,"grainRoughness":0.5},"effects":{"bloom":0.2,"bloomRadius":22}}'>
+        <!-- picture:end -->
+        </div>
+        <canvas id="made-draw" class="draw" width="1920" height="1080"></canvas>
+
+        <h1 id="made-m" class="t made">Meshy <span class="hot">model</span></h1>
+        <h1 id="made-b" class="t made">Blender design</h1>
+        <p id="made-w0" class="s who">Robot arm</p>
+        <p id="made-w1" class="s who">Wheelchair</p>
+        <p id="made-w2" class="s who">Kettle</p>
+        <p id="made-w3" class="s who">Shosho</p>
+        <p id="made-w4" class="s who">Baraka</p>
+      </div>
+      <script>
+        (() => {
+          const tl = gsap.timeline({ paused: true }), D = 11.366666;
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, thread, pt, MK } = Mk;
+          const ST = MK.steps, WP = MK.wipes, LEN = 0.75, AX = 598, BX = 1322, Y = 138;
+          gsap.set("#made-b", { opacity: 0 }); tl.set("#made-b", { opacity: 1 }, 3.66).fromTo("#made-b", { clipPath: "inset(-20% 100% -30% -2%)" }, { clipPath: "inset(-20% -5% -30% -2%)", duration: 0.5, ease: "steps(14)" }, 3.66); // drawn on, letter by letter, as a design is
+          gsap.set("#made-m", { opacity: 0 }); tl.set("#made-m", { opacity: 1 }, 5.06).fromTo("#made-m", { clipPath: "inset(-20% 100% -30% -5%)" }, { clipPath: "inset(-20% -5% -30% -5%)", duration: 0.26, ease: "power2.out" }, 5.06); // uncovered by the light
+          // names: one per model, first as a design, then again as its light passes
+          const on = [[ST[0], ST[1]], [ST[1], ST[2]], [ST[2], ST[3]], [ST[3], ST[4]], [ST[4], WP[0] - 0.06], [WP[0] - 0.06, WP[1] - 0.12], [WP[1] - 0.12, WP[2] - 0.12], [WP[2] - 0.12, WP[3] - 0.12], [WP[3] - 0.12, WP[4] - 0.12], [WP[4] - 0.12, D - 0.36]];
+          gsap.utils.toArray(".who").forEach((w, k) => { gsap.set(w, { opacity: 0 }); [on[k], on[k + 5]].forEach(([a, b]) => { tl.set(w, { opacity: 1 }, a + 0.06).fromTo(w, { rotationX: -88, transformPerspective: 500, transformOrigin: "50% 0%" }, { rotationX: 0, duration: 0.22, ease: "power3.out" }, a + 0.06).set(w, { opacity: 0 }, b); }); });
+          tl.to([".made"], { opacity: 0, duration: 0.12 }, D - 0.4);
+          const bar = (t) => { const l = pt("made", "line", t); return l ? 960 + ((l.x - 960) * l.z) / (l.z - 0.4) : 960; }; // the light stands a little nearer to us than the model
+          scene("made", {
+            canvas: "made-draw",
+            draw(t, x) {
+              if (t < 3.6 || t > D - 0.3) return; const g = E.out3(ramp(t, 3.7, 4.3)), off = E.in3(ramp(t, D - 0.5, D - 0.3));
+              const i = WP.findIndex((w) => t >= w - 0.3 && t < w + LEN + 0.45), w = WP[i]; let bx = AX + 40, held = 0;
+              if (i >= 0) { const a = w, b = w + LEN; if (t < a) { bx = AX + 40; } else if (t <= b) { bx = clamp(bar(t), AX + 40, BX - 40); held = Math.sin(Math.PI * ramp(t, a, b)); } else bx = lerp(BX - 40, AX + 40, E.io(ramp(t, b + 0.02, b + 0.36))); }
+              const hit = WP.reduce((s, q) => s + 5 * ring(t - q - LEN - 0.36, 4, 6), 0), sag = 26 + 6 * ring(t - 4.2, 2.6, 4) + hit;
+              const L = hang(BX, Y, lerp(BX, AX, g), Y - 6 * Math.sin(Math.PI * g), sag * g, 0, 50); thread(x, L, { w: 4, from: L.len * off });
+              if (off > 0) return; const e = L.at(L.len); bead(x, BX, Y, 14, "cobalt", 0, { w: 4 }); bead(x, e.x, e.y, 14, "tomato", 0, { w: 4 });
+              if (t > 4.7) { const k = clamp((BX - bx) / (BX - AX)), q = L.at(L.len * k), r = 21 * E.out3(ramp(t, 4.7, 4.9)); bead(x, q.x, q.y, r, "mustard", q.a, { w: 4, glow: 0.6 * held, mode: held > 0.5 ? "" : "" }); }
+            },
+          });
+          window.__timelines["made"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

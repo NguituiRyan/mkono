@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Mkono</title>
+    <link rel="stylesheet" href="assets/film.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/tracks.js"></script>
+    <script src="assets/kit.js"></script>
+    <style>
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c1224; }
+      #root > div { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="88.466667" data-fps="30">
+      <div id="host-open" data-composition-id="open" data-composition-src="compositions/open.html" data-start="0" data-duration="10.4" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-people" data-composition-id="people" data-composition-src="compositions/people.html" data-start="10.4" data-duration="12.066667" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-learn" data-composition-id="learn" data-composition-src="compositions/learn.html" data-start="22.466667" data-duration="14.4" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-test" data-composition-id="test" data-composition-src="compositions/test.html" data-start="36.866667" data-duration="10.366666" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-sit" data-composition-id="sit" data-composition-src="compositions/sit.html" data-start="47.233333" data-duration="2.933334" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-switch" data-composition-id="switch" data-composition-src="compositions/switch.html" data-start="50.166667" data-duration="10.3" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-lips" data-composition-id="lips" data-composition-src="compositions/lips.html" data-start="60.466667" data-duration="4.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-made" data-composition-id="made" data-composition-src="compositions/made.html" data-start="65.266667" data-duration="11.366666" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="host-end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="76.633333" data-duration="11.833334" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <!-- the cuts lie over everything: what is caught between two shots -->
+      <div id="host-cuts" data-composition-id="cuts" data-composition-src="compositions/cuts.html" data-start="0" data-duration="88.466667" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
