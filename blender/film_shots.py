@@ -36,19 +36,29 @@ def spout(): v=max((Z.kettle.matrix_world@x.co for x in Z.kettle.data.vertices),
 say=lambda s,i,k:SH[s]['say'][i][k]
 
 # ---- open: the straw reaching their lips, then the whole arm at work
-def b_open(): room(); furniture(); arm(); person('shosho'); dust(); upd(); steam(Z.cup,(0,0,.08),.03,.16,1.4); steam(None,spout(),.03,.2,1.1)
+def b_open(): room(); furniture(); arm(); person('shosho'); dust(); upd(); steam(None,spout(),.03,.2,1.1)
 def f_open(t):
     T=4.07
     if t<4.3: k=ease(t/4.3*.8+.1); play(RUN['open'],T-1.15+out3(t/3.4)*1.2); upd(); tip=tipw(); shoot(mixv((1.02,.70,1.21),(.84,.59,1.17),k),mixv((.185,-.035,1.135),(.15,-.02,1.14),k),62,mixv(tip,LIP['shosho'],.4),2.2,t)
     else: u=t-4.3; k=ease(u/6.4); play(RUN['open'],u*.92); upd(); tip=tipw(); shoot(mixv((2.05,1.02,1.02),(1.60,1.16,1.2),k),mixv((.27,-.02,.93),(.2,-.03,1.0),k),44,mixv(tip,LIP['shosho'],.3),2.8,t)
     dust_at(t); steam_at(t); track('tip',tipw(),int(round(t*FPS))); track('elbow',Z.fo.matrix_world.translation,int(round(t*FPS)))
 
-# ---- people: the same movement, held still, while the person changes. The gaps are measured in the simulator.
+# ---- people: one fixed movement, tried by an arm made of light while the real arm rests. Only the person changes. The gaps are measured in the simulator.
+def lightarm(col='8CCBFF'):
+    """A second arm on the same joints, drawn as light. From here on pose() and tipw() move this one."""
+    arm(); m,k=glowmat('lightarm',col,1.9,1.7,.09); s=glowmat('lightstraw','FFD9A0',3.0,1.0,.4)[0]
+    for o in list(Z.arm.values())+list(Z.cup.children):
+        o.data.materials.clear(); o.data.materials.append(s if o.name.startswith('straw') else m); o.visible_shadow=False
+        if o.type=='MESH': o.data.polygons.foreach_set('material_index',[0]*len(o.data.polygons)); o.data.update()
+    hide([Z.arm['base']],True); return k
+def dot(r=.0052,col='FFB52E',power=14): m=bpy.data.materials.new('dot'); m.use_nodes=True; N,L=nodes(m); e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=lin(col); e.inputs[1].default_value=power; L.new(e.outputs[0],N['Material Output'].inputs[0]); o=ball('lipdot',r,m); o.visible_shadow=False; return o
 def b_people():
-    room(); furniture(); arm(); person('shosho'); person('baraka'); dust(); scan([Z.shosho]); scan([Z.baraka],flip=True); Z.r1=ring('FFB52E',2.6); c=mat('cushion',COL['mustard'],.85); bump(c,60,.3,1,.002); Z.cu=box('cushion',(.4,.39,1),(.02,0,.545),c,None,.03); Z.cu.modifiers['b'].segments=5; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0)
+    room(); furniture(); arm(); play(RUN['open'],0); upd(); lightarm(); person('shosho'); person('baraka'); dust(); scan([Z.shosho]); scan([Z.baraka],flip=True); Z.r1=dot(); c=mat('cushion',COL['mustard'],.85); bump(c,60,.3,1,.002); Z.cu=box('cushion',(.4,.39,1),(.02,0,.545),c,None,.03); Z.cu.modifiers['b'].segments=5; upd()
 def f_people(t):
-    a,b,c,d=(say('people',i,'a') for i in(1,2,3,4)); play(RUN['open'],7.5); lean=8*ease((t-a+.1)/.7)*(1-ease((t-b+.35)/.6)); seat=.08*ease((t-b+.05)/.7)*(1-ease((t-c+.3)/.5)); boy=t>c+.3; person('shosho',seat,lean); person('baraka'); ln=1.52-1.25*ease(ramp(t,c-.12,c+.72)); cut([Z.shosho],ln if t>c-.12 else 9); cut([Z.baraka],ln); hide([Z.shosho],t>c+.72); hide([Z.baraka],t<c-.12); Z.cu.scale.z=max(.0005,seat); Z.cu.location.z=.545+seat/2; Z.cu.hide_render=seat<.002; upd()
-    L=place(LIP['baraka']) if boy else place(LIP['shosho'],seat,lean); Z.r1.location=L; tip=tipw(); k=ease(t/12); z=ease((t-d)/2.4); e=mixv(mixv((1.28,1.18,1.2),(1.42,.62,1.2),k),(.66,1.24,1.11),z); g=mixv((.14,0,1.08),(.15,-.01,1.05),k); b_=ease((t-b+.5)/.8)*(1-ease((t-c+.2)/.7)); e=e+Vector((.62,.50,.05))*b_; g=g+Vector((0,.02,-.055))*b_; shoot(e,g,46,mixv(tip,L,.5),4,t); dust_at(t+11); steam_at(t+11); f=int(round(t*FPS)); track('tip',tip,f); track('lip',L,f)
+    a,b,c,d=(say('people',i,'a') for i in(1,2,3,4)); play(RUN['open'],7.5); lean=8*ease((t-a+.1)/.7)*(1-ease((t-b+.35)/.6)); seat=.08*ease((t-b+.05)/.7)*(1-ease((t-c+.3)/.5)); boy=t>c+.3; person('shosho',seat,lean); person('baraka'); ln=1.52-1.25*ease(ramp(t,c-.12,c+.72)); cut([Z.shosho],ln if t>c-.12 else 9); cut([Z.baraka],ln); hide([Z.shosho],t>c+.72); hide([Z.baraka],t<c-.12); Z.cu.scale.z=max(.0005,seat); Z.cu.location.z=.545+seat/2; Z.cu.hide_render=seat<.002
+    if getattr(Z,'feet',None): Z.feet.location.z=FEET['shosho']+seat+(FEET['baraka']-FEET['shosho'])*ease(ramp(t,c-.3,c+.5))
+    upd()
+    L=place(LIP['baraka']) if boy else place(LIP['shosho'],seat,lean); Z.r1.location=L+Vector((.004,0,0)); tip=tipw(); k=ease(t/12); z=ease((t-d)/2.4); e=mixv(mixv((1.28,1.18,1.2),(1.42,.62,1.2),k),(.66,1.24,1.11),z); g=mixv((.14,0,1.08),(.15,-.01,1.05),k); b_=ease((t-b+.5)/.8)*(1-ease((t-c+.2)/.7)); e=e+Vector((.62,.50,.05))*b_; g=g+Vector((0,.02,-.055))*b_; shoot(e,g,46,mixv(tip,L,.5),4,t); dust_at(t+11); steam_at(t+11); f=int(round(t*FPS)); track('tip',tip,f); track('lip',L,f); track('shoulder',place((-.02,.17,.86)) if boy else place((-.04,.2,1.0),seat,lean),f)
 
 # ---- learn: all 2,320 tries of the recorded run, in the order they happened
 def b_learn():
@@ -100,85 +110,89 @@ def f_test(t):
     c=Z.cup.matrix_world.translation; k=ease(t/9.5); th=math.radians(52-34*k); q_=ease((t-3.2)/2.2); r=.235+.15*q_; el=.37-.02*q_; shoot((c.x+r*math.cos(th),c.y+r*math.sin(th),c.z+el),(c.x,c.y,c.z+.028),62-4*q_,Vector(B.mean(0))+Vector((.012,.012,0)),7,t,.35); dust_at(t+40); track('cup',c+Vector((0,0,.05)),fr)
 
 # ---- sit: morning again, and only now does somebody take the chair
-def b_sit(): room(); furniture(); arm(); person('shosho'); dust(); scan([Z.shosho],width=.05); ghost(); upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0)
+def b_sit(): room(); furniture(); arm(); person('shosho'); dust(); scan([Z.shosho],width=.05); ghost(); upd(); steam(None,spout(),.03,.2,1.0)
 def f_sit(t):
     play(RUN['open'],0); night(1-ease(t/1.9)); k=ease((t-.35)/1.75); cut([Z.shosho],.35+1.15*k if t>.35 else -9); dim(Z.gm,1.2*(1-ease((t-.7)/1.2))); upd(); j=t/2.95; shoot(mixv((2.35,1.5,1.12),(2.0,1.42,1.22),ease(j)),(.12,0,.9),40,(.1,0,1.0),3.2,t); dust_at(t+50); steam_at(t+50)
 
 # ---- switch: the real app on a tablet, one big button, and the arm behind it
 APP=next((d for d in(os.path.join(ROOT,'film','app'),os.path.join(ROOT,'film','out','app')) if os.path.isdir(d)),''); PR=TL['press']
+# The button stands on her own tray, a hand's width from her fingers, and the tablet on a stalk at the tray's far edge, turned to her eyes.
+BTN=(.365,.16,.745); TAB=(.80,.0,.96); EYES=(.09,0,1.23)
 def b_switch():
-    room(); furniture(); arm(); person('shosho'); dust(); w=mottle(mat('table','7A4526',.3,0,.4),'5A3018','8F5228',7,(1,9,1)); bump(w,40,.2,3,.001,(1,12,1)); T=Z.tb=empty('table_e',None,(1.10,.93,.80)); T.rotation_euler.z=math.radians(40); box('table',(.46,.50,.028),(.03,0,-.014),w,T,.008); al=mat('alu','2A2E38',.35,.7); st=empty('tab',T,(-.05,.0,.004)); st.rotation_euler.y=math.radians(-17); box('foot',(.12,.12,.006),(-.092,0,.003),mat('foot','2A2E38',.35,.7),T,.002); box('leg',(.006,.10,.096),(-.117,0,.050),mat('leg','2A2E38',.35,.7),T,.002,(0,math.radians(24),0)); box('tablet',(.009,.285,.185),(0,0,.0925),al,st,.004); bz=mat('bezel','07090F',.08,0,1); box('bezel',(.002,.277,.177),(.0045,0,.0925),bz,st,.0009)
+    room(); furniture(); arm(); person('shosho'); dust(); al=mat('alu','2A2E38',.35,.7); st=empty('tab',None,TAB); st.rotation_euler=(0,-math.atan2(EYES[2]-TAB[2],math.dist(EYES[:2],TAB[:2])),math.atan2(EYES[1]-TAB[1],EYES[0]-TAB[0])); st=empty('tab_l',st,(0,0,-.0925)); box('tablet',(.009,.285,.185),(0,0,.0925),al,st,.004); box('grip',(.012,.06,.05),(-.009,0,.0925),al,st,.004); ex=TRAY[0]+TRAY[1]
+    tube('stalk',[(ex-.012,TAB[1],.752),(ex+.03,TAB[1],.752),(TAB[0]+.07,TAB[1],.77),(TAB[0]+.085,TAB[1],.88),(TAB[0]+.03,TAB[1],TAB[2]),(TAB[0]+.008,TAB[1],TAB[2])],.0065,al,None,16,res=16); box('clamp',(.05,.05,.034),(ex-.004,TAB[1],.737),al,None,.005); bz=mat('bezel','07090F',.08,0,1); box('bezel',(.002,.277,.177),(.0045,0,.0925),bz,st,.0009)
     m=bpy.data.materials.new('screen'); m.use_nodes=True; N,L=nodes(m); im=N.new('ShaderNodeTexImage'); Z.im=bpy.data.images.new('app',8,8); im.image=Z.im; Z.imn=im; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Roughness'].default_value=.12; b.inputs['Emission Strength'].default_value=1.5; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=1.22; gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.28; L.new(im.outputs[0],hs.inputs['Color']); L.new(hs.outputs[0],gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); me=grid([(.0062,-.1305,.0109),(.0062,.1305,.0109),(.0062,.1305,.1741),(.0062,-.1305,.1741)],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[k],'uv',v) for k,v in enumerate([(0,0),(1,0),(1,1),(0,1)])]; Z.scr=obj('screen',me,st,(0,0,0),m,False)
-    B=empty('btn',T,(.135,.075,0)); lathe('btn_b',[(0,0),(.058,0),(.06,.004),(.056,.016),(.047,.019),(.046,.012),(0,.012)],mat('btnb',COL['cobalt'],.22,0,1),B); Z.dm=mat('btnd',COL['tomato'],.18,0,1,.0001); Z.btn=lathe('btn_d',[(0,.031),(.012,.0305),(.026,.0285),(.037,.0245),(.043,.018),(.0435,.010),(0,.010)][::-1],Z.dm,B); torus('btn_r',.0475,.002,mat('btr',COL['brass'],.2,.95),B,(0,0,.0185)); Z.bt=B; tube('wire',[(-.05,-.02,.006),(-.09,-.05,.004),(-.13,-.02,.004),(-.17,.0,.004)],.0022,mat('cable','14213D',.5),B)
-    m,k=glowmat('pulse','FFD27A',0,.01,1); Z.pk=k; Z.pulse=torus('pulse',.062,.0016,m,B,(0,0,.004)); Z.pulse.visible_shadow=False; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0)
+    B=empty('btn',None,BTN); lathe('btn_b',[(0,0),(.058,0),(.06,.004),(.056,.016),(.047,.019),(.046,.012),(0,.012)],mat('btnb',COL['cobalt'],.22,0,1),B); Z.dm=mat('btnd',COL['tomato'],.18,0,1,.0001); Z.btn=lathe('btn_d',[(0,.031),(.012,.0305),(.026,.0285),(.037,.0245),(.043,.018),(.0435,.010),(0,.010)][::-1],Z.dm,B); torus('btn_r',.0475,.002,mat('btr',COL['brass'],.2,.95),B,(0,0,.0185)); Z.bt=B; tube('wire',[(.03,.05,.006),(.05,.12,.004),(.12,.148,.004),(.21,.148,.004),(.262,.12,.004),(.266,.0,.004),(.262,-.16,.004)],.0022,mat('cable','14213D',.5),B)
+    m,k=glowmat('pulse','FFD27A',0,.01,1); Z.pk=k; Z.pulse=torus('pulse',.062,.0016,m,B,(0,0,.004)); Z.pulse.visible_shadow=False; upd(); steam(None,spout(),.03,.2,1.0)
 def press(t): return max((1-abs((t-p)/.16)) if abs(t-p)<.16 else 0 for p in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']))
+OVER=((-.40,.42,1.42),(-.36,.40,1.40),(.55,.06,.88),(.58,.05,.89),38); SIDE=((1.10,1.80,1.42),(1.02,1.68,1.38),(.36,.04,.96),(.33,.03,.97),42) # camera from, to; target from, to; lens
 def f_switch(t):
     fr=int(round(t*FPS)); p=next((x for x in(os.path.join(APP,f'{fr:04d}.{e}') for e in('webp','png')) if os.path.exists(x)),None)
     if p: old=Z.imn.image; Z.imn.image=bpy.data.images.load(p); bpy.data.images.remove(old)
     play(RUN['stop'],max(0,t-PR['go'])); q=ease(press(t)*1.4); Z.btn.location.z=-.0075*q; Z.dm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.02+1.6*q; since=min([t-x for x in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']) if t>=x] or [9]); s=1+.75*out3(since/.45); Z.pulse.scale=(s,s,1); Z.pk.inputs[1].default_value=0; Z.pk.inputs[2].default_value=3.2*(1-min(1,since/.45))**1.5
-    upd(); M=Z.tb.matrix_world; scr=M@Vector((-.02,0,.10)); btn=Z.bt.matrix_world.translation; a=ease(t/5.2); m=ease((t-PR['go']-.05)/1.25); A1=mixv(M@Vector((.78,.12,.37)),M@Vector((.69,.07,.33)),a); G1=mixv(M@Vector((.03,.02,.070)),M@Vector((.032,.02,.077)),a); A2=mixv((2.34,1.80,1.50),(2.20,1.70,1.46),ease((t-5.4)/5)); G2=Vector((.64,.44,.915)); foc=mixv(scr,mixv(tipw(),LIP['shosho'],.2),m); shoot(A1.lerp(A2,m),G1.lerp(G2,m),44-7*m,foc,4.5+1.1*m,t,.8); dust_at(t+60); steam_at(t+60)
+    upd(); btn=Z.bt.matrix_world.translation
+    if t<PR['go']+.1: a=ease(t/5.6); scr=Vector(TAB); shoot(mixv(OVER[0],OVER[1],a),mixv(OVER[2],OVER[3],a),OVER[4],scr,4.5,t,.8) # over her shoulder; the cut comes on the press
+    else: a=ease((t-PR['go'])/5.2); shoot(mixv(SIDE[0],SIDE[1],a),mixv(SIDE[2],SIDE[3],a),SIDE[4],mixv(tipw(),LIP['shosho'],.2),5.0,t,.8)
+    dust_at(t+60); steam_at(t+60)
     for i,(y,z) in enumerate(((-.1305,.0109),(.1305,.0109),(.1305,.1741),(-.1305,.1741))): track(f's{i}',Z.scr.matrix_world@Vector((.0062,y,z)),fr)
     track('btn',btn+Vector((0,0,.03)),fr); track('tip',tipw(),fr); track('wrist',Z.ha.matrix_world.translation,fr)
 
 # ---- lips: in profile, against the window
-def b_lips(): room(); furniture(); arm(); person('shosho'); dust(420); upd(); steam(Z.cup,(0,0,.08),.03,.18,1.8); steam(None,spout(),.03,.2,1.3); Z.key.data.energy=60
+def b_lips(): room(); furniture(); arm(); person('shosho'); dust(420); upd(); steam(None,spout(),.03,.2,1.3); Z.key.data.energy=60
 def f_lips(t):
     play(RUN['stop'],t+SH['lips']['start']-SH['switch']['start']-PR['go']); upd(); k=ease(t/5.4+.05); tip=tipw(); shoot(mixv((.66,1.62,1.13),(.50,1.42,1.15),k),mixv((.15,-.05,1.085),(.12,-.04,1.095),k),56,mixv(tip,LIP['shosho'],.6),2.4,t); dust_at(t+70); steam_at(t+70); track('tip',tip,int(round(t*FPS)))
 
-# ---- made: a carousel. First the Blender designs, then the Meshy model wipes across each one
-MODELS=['arm','chair','kettle','shosho','baraka']; FIT=dict(arm=(1.12,68),chair=(.68,38),kettle=(2.6,205),shosho=(.60,14),baraka=(.70,2)); R0=1.75
-def design(name,parent):
-    with bpy.data.libraries.load(os.path.join(ROOT,'blender','ref',name+'.blend')) as (f,t): t.objects=f.objects
-    r=[]
-    for o in t.objects:
-        if o and o.type in('MESH','CURVE') and o.location.z>-10: C.objects.link(o); o.parent=parent; o.hide_render=False; r.append(o)
-        elif o: bpy.data.objects.remove(o)
-    return r
+# ---- made: a ring of plinths. Each carries the picture that was given to Meshy; passing through a line of light, it comes out as Meshy's 3D model. Then the arm is cut at its joints and bends.
+MODELS=['arm','chair','kettle','shosho','baraka']; R0=1.75; EYE=(0,R0+2.3,.98); TGT=(0,R0,.56); JZ=dict(base=0,upper=.05,fore=.35,hand=.63)
+FIT=dict(arm=(1.12,65),chair=(.68,49),kettle=(2.6,72),shosho=(.60,31),baraka=(.70,31)) # size on the plinth, and the angle the picture was taken from
+BOX=dict(arm=(.300,.665,.035,.963),chair=(.068,.932,.062,.938),kettle=(.089,.909,.088,.905),shosho=(.077,.923,.037,.963),baraka=(.082,.923,.040,.957)) # where the thing is in its picture: left, right, top, bottom
+def fitcard(P,bx,w,h,mar=.035,asp=.6):
+    """P: the model's points as it stands in front. Sizes the picture so the thing in it lies over the model. Returns the card (left x, right x, bottom z, top z) and the part of the picture on it."""
+    eye,tgt=np.array(EYE,float),np.array(TGT,float); f=tgt-eye; f=f/np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); u=np.cross(r,f); d=P-eye; z=d@f; sx=d@r/z; sy=d@u/z; D=tgt[1]-eye[1]; Zs=lambda q:eye[2]+D*(q*f[1]-u[1])/(u[2]-q*f[2])
+    zt,zb=Zs(sy.max()),Zs(sy.min()); x0,x1,y0,y1=bx; H=(zt-zb)/(y1-y0); W=H*w/h; zm=(zt+zb)/2; xm=-(sx.max()+sx.min())/2*(D*f[1]+(zm-eye[2])*f[2]); L=xm+(x0+x1)/2*W; top=zt+y0*H
+    m=mar*h/w; v0,v1=max(0,y0-mar),min(1,y1+mar); wd=max(min(1,x1+m)-max(0,x0-m),asp*(v1-v0)*h/w); c=(x0+x1)/2; u0,u1=max(0,c-wd/2),min(1,c+wd/2); return (L-u0*W,L-u1*W,top-v1*H,top-v0*H),(u0,u1,v0,v1)
+def card(n,p,P):
+    """The flat picture, in a thin cream frame, standing on plinth p."""
+    im=bpy.data.images.load(os.path.join(ROOT,'blender','ref',n+'_meshy_input.png')); w,h=im.size; (xl,xr,zb,zt),(u0,u1,v0,v1)=fitcard(P,BOX[n],w,h)
+    m=mat('print_'+n,'FFFFFF',.42,0,.25); N,L=nodes(m); q=N.new('ShaderNodeTexImage'); q.image=im; q.extension='EXTEND'; bs=N['Principled BSDF']; L.new(q.outputs[0],bs.inputs['Base Color']); L.new(q.outputs[0],bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value=.22
+    me=grid([(.0052,-xl,zb),(.0052,-xr,zb),(.0052,-xr,zt),(.0052,-xl,zt)],[(0,1,2,3)]); uv=me.uv_layers.new(); [setattr(uv.data[k],'uv',v) for k,v in enumerate([(u0,1-v1),(u1,1-v1),(u1,1-v0),(u0,1-v0)])]
+    return [obj('card_'+n,me,p,(0,0,0),m,False),box('frame_'+n,(.010,xl-xr+.034,zt-zb+.034),(0,-(xl+xr)/2,(zb+zt)/2),mat('frame_'+n,COL['cream'],.35,0,.5),p,.003)]
 def b_made():
     f=mottle(mat('stagef','14285E',.28,0,.5),'0F1F4A','1A3373',1.5); obj('stagefloor',grid([(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)]),None,(0,0,0),f,False); cy=mat('cyc','1C3478',.95); lathe('cyc',[(7,-.1),(7,5)],cy,None,(0,0,0),96); Z.car=empty('car'); Z.items={}; cr=mat('ped',COL['cream'],.3,0,.7); cb=mat('pedr',COL['cobalt'],.25,0,.8); br=mat('pedb',COL['brass'],.22,.95); lathe('disc',[(0,.03),(2.35,.03),(2.4,.02),(2.4,0)],mat('disc','10204C',.18,.2,.8),Z.car,(0,0,0),160); torus('discr',2.4,.012,br,Z.car,(0,0,.022),None,160)
     for i,n in enumerate(MODELS):
-        th=math.radians(90+72*i); p=empty('ped_'+n,Z.car,(R0*math.cos(th),R0*math.sin(th),0)); p.rotation_euler.z=th; lathe('pd',[(0,.16),(.36,.16),(.372,.152),(.372,.05),(.39,.04),(.39,.03)],cr,p,(0,0,0),96); torus('pr',.373,.009,cb,p,(0,0,.13),None,96); turn=empty('turn_'+n,p,(0,0,.16)); k,yaw=FIT[n]; h=empty('h_'+n,turn); h.scale=(k,)*3; g=[]
-        ml=model(n); model_parts=list(ml)
-        for nm,q in ml.items(): q.parent=h; q.location=(0,0,{'upper':.05,'fore':.35,'hand':.63}.get(nm,0)); g.append(q)
-        d=design(n,h); upd(); dg=bpy.context.evaluated_depsgraph_get()
-        for q in d: me=bpy.data.meshes.new_from_object(q.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); q2=bpy.data.objects.new(n+'_d',me); C.objects.link(q2); q2.parent=h; q2.matrix_local=q.matrix_local.copy(); q2['src']=q.name
-        if n=='arm':
-            upd() # a new object's matrix reads wrong until the scene has been updated
-            from mathutils import Matrix as M_
-            J=lambda z,a:M_.Translation((0,0,z))@M_.Rotation(math.radians(a),4,'Y')@M_.Translation((0,0,-z)); up_=J(.05,-24); fo_=up_@J(.35,88); ha_=fo_@J(.62,-64); W=dict(base=M_(),upper=up_,fore=fo_,hand=ha_)
-            for nm,q in zip(model_parts,g): q.matrix_local=W.get(nm,M_())@q.matrix_local
-            for q in h.children:
-                if q in g or q in d: continue
-                P=[q.matrix_local@v.co for v in q.data.vertices]; c=sum(P,Vector())/len(P); q.matrix_local=W['hand' if c.z>.608 or (c.x>.045 and c.z>.5) else 'fore' if c.z>.334 else 'upper' if c.z>.0225 else 'base']@q.matrix_local
-            upd()
-        names={q.name for q in d}; [bpy.data.objects.remove(q) for q in d]; d=[q for q in h.children if q.get('src') in names]; upd(); 
-        for q in d:
-            for ps in q.data.materials: ps and setattr(ps,'use_backface_culling',False)
-        P=[h.matrix_world.inverted()@q.matrix_world@Vector(v) for q in g for v in q.bound_box]; lo=[min(v[j] for v in P) for j in range(3)]; hi=[max(v[j] for v in P) for j in range(3)]; h.location=(-k*(lo[0]+hi[0])/2,-k*(lo[1]+hi[1])/2,-k*lo[2]); scan(g,'X',True,'FFE2A0',.02,0); scan([q for q in d if q.type in('MESH','CURVE')],'X',False,'FFE2A0',.02,0,True); Z.items[n]=(turn,g,d,yaw)
-    m,k=glowmat('bar','FFE7B0',0,.01,1); Z.bark=k; Z.bar=box('bar',(.0035,.0035,1.0),(0,R0+.40,.68),m,None,0); Z.bar.visible_shadow=False
+        th=math.radians(90+72*i); p=empty('ped_'+n,Z.car,(R0*math.cos(th),R0*math.sin(th),0)); p.rotation_euler.z=th; lathe('pd',[(0,.16),(.36,.16),(.372,.152),(.372,.05),(.39,.04),(.39,.03)],cr,p,(0,0,0),96); torus('pr',.373,.009,cb,p,(0,0,.13),None,96); turn=empty('turn_'+n,p,(0,0,.16)); k,yaw=FIT[n]; h=empty('h_'+n,turn); h.scale=(k,)*3; ml=model(n); P=[]
+        for nm,q in ml.items(): q.parent=h; q.location=(0,0,JZ.get(nm,0) if n=='arm' else 0); v=np.empty(len(q.data.vertices)*3,'f'); q.data.vertices.foreach_get('co',v); P.append(v.reshape(-1,3)+np.array(q.location))
+        P=np.concatenate(P).astype(float); lo,hi=P.min(0),P.max(0); h.location=(-k*(lo[0]+hi[0])/2,-k*(lo[1]+hi[1])/2,-k*lo[2]); a=math.radians(yaw+90); P=P*k+np.array(h.location); F=np.stack([P[:,0]*math.cos(a)-P[:,1]*math.sin(a),R0+P[:,0]*math.sin(a)+P[:,1]*math.cos(a),P[:,2]+.16],1)
+        d=card(n,p,F); g=list(ml.values()); scan(g,'X',False,'FFE2A0',.02,0); scan(d,'X',True,'FFE2A0',.012,0); Z.items[n]=(turn,g,d,yaw)
+        if n=='arm': Z.parts=ml; m,Z.jk=glowmat('joint','FFD27A',0,.01,1); Z.rings=[torus('jr',.052,.0028,m,h,(0,0,JZ[q]),None,72,12) for q in('upper','fore','hand')]; [setattr(o,'visible_shadow',False) for o in Z.rings]
+    m,k=glowmat('bar','FFE7B0',0,.01,1); Z.bark=k; Z.bar=box('bar',(.0035,.0035,1.1),(0,R0+.40,.68),m,None,0); Z.bar.visible_shadow=False
     light('AREA','k',(2.2,4.6,2.7),(0,R0,.45),190,'FFE4BD',1.3); light('AREA','f',(-2.6,4.2,1.5),(0,R0,.5),60,'BFD4FF',1.6); light('SPOT','rim',(-1.1,.0,2.6),(0,R0,.5),260,'9FC2FF',.15,1.0); light('SPOT','rim2',(1.5,.2,2.2),(0,R0,.5),200,'FFC98A',.15,1.0); light('SPOT','bgs',(0,1,3.6),(0,-6.8,1.2),900,'6C93FF',.5,1.9); Z.bg=world(.22)
-STEP=SH['made'].get('steps') or [.45,1.25,2.0,2.8,3.6]; WIPE=SH['made'].get('wipes') or [4.9,5.9,6.8,7.7,8.6]
-def f_made(t):
+STEP=SH['made']['steps']; T0,T1,T2,T3=4.45,4.75,8.90,8.55; CUT=9.4 # the light comes in, the ring starts to turn back, it stops at the arm; the light leaves again from T3; the cut
+def trap(x,r=.12): x=min(1,max(0,x)); return x*x/(2*r*(1-r)) if x<r else 1-(1-x)**2/(2*r*(1-r)) if x>1-r else (x-r/2)/(1-r)
+def turn_at(t): # which plinth is in front (0 the arm ... 4 Baraka), slower while one passes the light
+    if t>=T1: u=4*trap((t-T1)/(T2-T1)); return 4-(u-.55*math.sin(2*math.pi*u)/(2*math.pi))
     idx=0
     for i,x in enumerate(STEP[1:],1): idx=i-1+ease((t-x+.3)/.5) if t>x-.3 else idx
-    for i,x in enumerate(WIPE): idx=4+i+ease((t-x+.42)/.5) if t>x-.42 else idx
-    Z.car.rotation_euler.z=-math.radians(72*idx); 
-    for i,n in enumerate(MODELS):
-        turn,g,d,yaw=Z.items[n]; k=out3((t-WIPE[i]-.02)/.75) if t>WIPE[i]-.02 else 0; x=.62-1.24*k; own=0 if abs(((idx-i+2.5)%5)-2.5)<.5 else None; away=ease((t-STEP[i]-.75)/(WIPE[i]-STEP[i]-1.35)); turn.rotation_euler.z=math.radians(yaw)+(.45*(t-STEP[i]-.4))*(1-away)+(2*math.pi+.45*(t-WIPE[i]-.5))*away
-        done=t>WIPE[i]+.8; cut(g,-9 if done else (x if k>0 else 9)); cut(d,-9 if done else (x if k>0 else -9))
-        for o in g: o.hide_render=k<=0
-        for o in d: o.hide_render=done
-    # design shows where x < cut ; Meshy where x > cut (the picture's left is +x)
-    for i,n in enumerate(MODELS):
-        turn,g,d,yaw=Z.items[n]; k=out3((t-WIPE[i]-.02)/.75) if t>WIPE[i]-.02 else 0; cut(d,.62-1.24*k if 0<k<1 else (9 if k<=0 else -9))
-    kk=[(t-w-.02)/.75 for w in WIPE if 0<=t-w-.02<.75]; Z.bark.inputs[1].default_value=0; Z.bark.inputs[2].default_value=6*math.sin(math.pi*min(1,kk[0]*1.02)) if kk else 0; Z.bar.location.x=.62-1.24*out3(kk[0]) if kk else 9
-    upd(); shoot((.0,R0+2.3,.98+.05*math.sin(t*.5)),(0,R0,.56),48,(0,R0+.12,.5),2.8,t,.5); fr=int(round(t*FPS)); i=int(round(idx))%5; k=(t-WIPE[i]-.02)/.75; track('line',(.62-1.24*out3(k) if k>0 else .62,R0,.5),fr); track('top',(0,R0,.95),fr)
+    return idx
+def f_made(t):
+    from mathutils import Matrix as M_
+    idx=turn_at(t); xl=-.95*(1-ease((t-T0)/.75))+.95*ease((t-T3)/.65); Z.car.rotation_euler.z=-math.radians(72*idx); on=ease((t-T0)/.2)*(1-ease((t-T3-.4)/.25)); near=0
+    for i,n in enumerate(MODELS): # the picture is left on the picture side of the light (+x is the frame's left), the model comes out on the other
+        turn,g,d,yaw=Z.items[n]; rel=idx-i; new=t>=T0 and rel<-.7; old=t<T0 or rel>.7; cut(g,9 if new else xl); cut(d,-9 if old else xl); hide(g,old); hide(d,new or(i==0 and t>T3+.7)); turn.rotation_euler.z=math.radians(yaw)+.6*ease(-rel)-(.16*max(0,t-9.0) if i==0 else 0); near=max(near,1-abs(rel)*2.2)
+    Z.bar.location.x=xl*1.9/2.3; Z.bark.inputs[1].default_value=0; Z.bark.inputs[2].default_value=on*(2.6+4*max(0,near)) if t>=T0 else 0; hide([Z.bar],on<=0)
+    ex=.035*(out3((t-CUT-.08)/.34)-ease((t-CUT-.46)/.36)); b=ease((t-CUT-.82)/.85); J=lambda z,a:M_.Translation((0,0,z))@M_.Rotation(math.radians(a*b),4,'Y')@M_.Translation((0,0,-z)); W=dict(base=M_()); W['upper']=M_.Translation((0,0,ex))@J(.05,-24); W['fore']=M_.Translation((0,0,ex))@W['upper']@J(.35,88); W['hand']=M_.Translation((0,0,ex))@W['fore']@J(.63,-64)
+    for nm,q in Z.parts.items(): q.matrix_local=W[nm]@M_.Translation((0,0,JZ[nm]))
+    fl=0
+    for j,(o,nm) in enumerate(zip(Z.rings,('upper','fore','hand'))): u=(t-CUT+.12-.06*j)/.9; o.matrix_local=W[nm]@M_.Translation((0,0,JZ[nm]-ex/2))@M_.Scale(1+.35*out3(u),4); hide([o],not 0<u<1); fl=max(fl,math.sin(math.pi*min(1,max(0,u)))**.6 if 0<u<1 else 0)
+    Z.jk.inputs[1].default_value=0; Z.jk.inputs[2].default_value=9*fl
+    m=ease((t-8.75)/.9); upd(); shoot((.0,R0+2.3+.25*m,.98+.05*math.sin(t*.5)),(0,R0,.56+.03*m),48,(0,R0+.12*(1-m),.5),2.8+1.2*m,t,.5); fr=int(round(t*FPS)); track('line',(xl,R0,.5),fr); track('top',(0,R0,.95),fr)
+    for j,o in enumerate(Z.rings,1): track(f'j{j}',o.matrix_world.translation,fr)
 
 # ---- end: a drawing of the arm (it has not been built), then the arm on its tray and the name
 def b_end():
     room(); furniture(False); arm(); dust(); bpy.ops.object.select_all(action='DESELECT'); m,k=glowmat('holo','7FC4FF',2.4,2.0,.03); Z.hk=k; Z.holo=[]
     for e,o in((Z.base,'base'),(Z.up,'upper'),(Z.fo,'fore'),(Z.ha,'hand')): q=Z.arm[o].copy(); q.data=Z.arm[o].data.copy(); q.data.materials.clear(); q.data.materials.append(m); [setattr(f,'material_index',0) for f in q.data.polygons]; C.objects.link(q); q.parent=e; q.visible_shadow=False; vn=np.empty(len(q.data.vertices)*3,'f'); vc=vn.copy(); q.data.vertices.foreach_get('co',vc); q.data.vertices.foreach_get('normal',vn); q.data.vertices.foreach_set('co',vc+.0009*vn); q.data.update(); Z.holo.append(q)
-    Z.solid=[o for o in Z.arm.values()]; scan(Z.solid,width=.03); scan(Z.holo,flip=True,width=.004); Z.extra=[o for o in Z.cup.children]; upd(); steam(Z.cup,(0,0,.08),.03,.16,1.2); steam(None,spout(),.03,.2,1.0); Z.st=[o for o in bpy.data.objects if o.name.startswith('steam')]
+    Z.solid=[o for o in Z.arm.values()]; scan(Z.solid,width=.03); scan(Z.holo,flip=True,width=.004); Z.extra=[o for o in Z.cup.children]; upd(); steam(None,spout(),.03,.2,1.0); Z.st=[o for o in bpy.data.objects if o.name.startswith('steam')]
 def f_end(t):
     a=say('end',1,'a'); T=say('end',2,'a'); k=ease((t-a+.2)/1.5); play(RUN['open'],0 if t<T-.2 else 0); q0=np.array([1.0744+.35,.0,.55,-.55]); q1=at(RUN['open']['q'],0,4,30); s=ease((t-a-.75)/1.5); pose(q0*(1-s)+q1*s); night(1-k); kc=ease((t-a+.15)/1.15); cut(Z.solid,.70+.85*kc); cut(Z.holo,.70+.85*kc); hide(Z.solid,kc<=0); hide(Z.holo,kc>=1); dim((None,Z.hk),2.6); 
     for o in Z.extra+Z.st: o.hide_render=k<.75

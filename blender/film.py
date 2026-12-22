@@ -102,13 +102,16 @@ def at(track,t,n,fps): # a recorded track, read between samples
     a=Z.__dict__.setdefault('_c',{}); k=id(track); a.setdefault(k,np.array(track,float).reshape(-1,n)); v=a[k]; f=min(max(t*fps,0),len(v)-1.001); i=int(f); return v[i]*(1-f+i)+v[i+1]*(f-i)
 def play(rec,t,fps=30): pose(at(rec['q'],t,4,fps),at(rec['sl'],t,2,fps) if 'sl' in rec else (0,0))
 def furniture(chair=True):
-    if chair: Z.chair=list(model('chair').values())[0]
+    if chair: c=model('chair'); Z.chair=c['chair']; Z.feet=c.get('feet'); feet('shosho')
     k=list(model('kettle').values())[0]; k.location=(.55,.19,.745); k.rotation_euler.z=.5; Z.kettle=k
     hx,hy,r=.17,.33,.05; P=[]; 
     for cx,cy,a0 in((hx-r,hy-r,0),(-hx+r,hy-r,90),(-hx+r,-hy+r,180),(hx-r,-hy+r,270)): P+=[(cx+r*math.cos(math.radians(a0+a)),cy+r*math.sin(math.radians(a0+a))) for a in range(0,91,10)]
     n=len(P); me=grid([(x,y,0) for x,y in P]+[(x,y,.02) for x,y in P],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]); w=mottle(mat('wood',COL['wood'],.32,0,.35),'4A2412','84491F',9,(.35,9,1)); bump(w,40,.25,1,.001,(.3,12,1)); Z.tray=obj('tray',me,None,(TRAY[0],0,TRAY[3]-.02),w,False); b=Z.tray.modifiers.new('b','BEVEL'); b.width=.004; b.segments=3; b.limit_method='ANGLE'
     br=mat('brass',COL['brass'],.25,.95)
     for s in(-1,1): o=lathe('rail',[(0,-.17),(.009,-.17),(.009,.17),(0,.17)],br,None,(.2,s*.225,TRAY[3]-.03),24,(0,math.pi/2,0))
+FEET=dict(shosho=0,baraka=0) # how far the footplates are raised for each person, in metres
+def feet(who):
+    if getattr(Z,'feet',None): Z.feet.location.z=FEET[who]
 def person(who,seat=0,lean=0):
     if not hasattr(Z,who): e=empty(who+'_e'); o=list(model(who).values())[0]; o.parent=e; o.location=-HIP; setattr(Z,who,o); setattr(Z,who+'_e',e)
     e=getattr(Z,who+'_e'); e.location=HIP+Vector((0,0,seat)); e.rotation_euler.x=-math.radians(lean); return getattr(Z,who)
