@@ -1,0 +1,1 @@
+import json; c=json.load(open('film/hf.looks.json')); print('at='+','.join(str(x) for x in c['at'])); print('hf='+c.get('hyperframes','0.10.60')); print('cfg='+json.dumps({'assets':c.get('assets',[])}))

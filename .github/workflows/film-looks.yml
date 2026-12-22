@@ -1,0 +1,41 @@
+# Still pictures and the lint report of the HyperFrames project, without loading a laptop.
+# Push a change to film/hf.looks.json: {"at":[1.5,4.8],"assets":[],"note":"look 1"}
+name: film-looks
+on:
+  push:
+    branches: [film]
+    paths: [film/hf.looks.json]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  looks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HYPERFRAMES_NO_TELEMETRY: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: p
+        run: python3 film/tools/plan_look.py >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/hyperframes
+            ~/.cache/puppeteer
+          key: hf-${{ steps.p.outputs.hf }}-v1
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          npx --yes hyperframes@${{ steps.p.outputs.hf }} browser ensure
+      - run: python3 film/tools/fetch_assets.py '${{ steps.p.outputs.cfg }}'
+      - run: |
+          mkdir -p looks; cd film/hf
+          npx --yes hyperframes@${{ steps.p.outputs.hf }} check --json > ../../looks/check.json || true
+          npx --yes hyperframes@${{ steps.p.outputs.hf }} snapshot --at "${{ steps.p.outputs.at }}" || true
+          find . -name "*.png" -newer ../../looks/check.json -exec cp {} ../../looks/ \; ; ls -la ../../looks
+      - uses: actions/upload-artifact@v4
+        with: { name: looks, path: looks, retention-days: 3 }
