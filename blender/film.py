@@ -123,7 +123,7 @@ def room(sun=5.5,shaft=True):
     box('dado_s',(7-wx,.14,1.02),((7+wx)/2,wy-.06,.51),dd,None,.004); box('rail_l',(x0-wx,.03,.04),((x0+wx)/2,wy+.02,1.03),cb); box('rail_r',(7-x1,.03,.04),((7+x1)/2,wy+.02,1.03),cb); box('sill',(x1-x0+.16,.26,.045),((x0+x1)/2,wy-.02,z0-.0),cr)
     for x in(x0,(x0*2+x1)/3,(x0+x1*2)/3,x1): box('mull',(.045,.07,z1-z0),(x,wy-.05,(z0+z1)/2),cb)
     for z in(z0+.03,(z0+z1)/2+.12,z1): box('trans',(x1-x0,.06,.04),((x0+x1)/2,wy-.05,z),cb)
-    g=bpy.data.materials.new('sky'); g.use_nodes=True; n=g.node_tree; e=n.nodes.new('ShaderNodeEmission'); t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=1.5; t.inputs['Detail'].default_value=3; r=n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.42; r.color_ramp.elements[1].position=.60; r.color_ramp.elements[0].color=lin('3F6B2A'); r.color_ramp.elements[1].color=lin('FFE9B0'); n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],e.inputs[0]); e.inputs[1].default_value=1.15; Z.sky=e.inputs[1]; n.links.new(e.outputs[0],n.nodes['Material Output'].inputs[0]); s=obj('garden',grid([(-3,-4.2,-.5),(5,-4.2,-.5),(5,-4.2,5),(-3,-4.2,5)],[(3,2,1,0)]),None,(0,0,0),g,False); s.visible_shadow=False
+    g=bpy.data.materials.new('sky'); g.use_nodes=True; n=g.node_tree; e=n.nodes.new('ShaderNodeEmission'); t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=1.5; t.inputs['Detail'].default_value=3; r=n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.42; r.color_ramp.elements[1].position=.60; r.color_ramp.elements[0].color=lin('4C7D34'); r.color_ramp.elements[1].color=lin('FFF0C4'); tn=n.nodes.new('ShaderNodeMix'); tn.data_type='RGBA'; tn.blend_type='MULTIPLY'; tn.inputs[0].default_value=1; tn.inputs[7].default_value=(1,1,1,1); Z.skyt=tn.inputs[7]; n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],tn.inputs[6]); n.links.new(tn.outputs[2],e.inputs[0]); e.inputs[1].default_value=1.9; Z.sky=e.inputs[1]; n.links.new(e.outputs[0],n.nodes['Material Output'].inputs[0]); s=obj('garden',grid([(-3,-4.2,-.5),(5,-4.2,-.5),(5,-4.2,5),(-3,-4.2,5)],[(3,2,1,0)]),None,(0,0,0),g,False); s.visible_shadow=False
     # a shelf of enamel cups, a plant, a woven mat
     box('shelf',(.2,1.1,.03),(wx+.1,.95,1.52),mottle(mat('shelfw','5A3018',.45),'4A2412','7A4526',8,(8,.4,1)))
     for i,c in enumerate(('cobalt','tomato','cream','leaf','mustard')): e=empty('sc',None,(wx+.1,.55+i*.2,1.535)); e.scale=(1.25,)*3; cup_mesh(e,c,'cream' if c!='cream' else 'cobalt')
@@ -176,6 +176,9 @@ if PART:
     os.makedirs('frames',exist_ok=True)
     def pre(sc,dg=None): f=sc.frame_current; frame(f/FPS); json.dump({k:v[f] for k,v in TRACK.items() if f in v},open(f'frames/{f:05d}.json','w'))
     S.frame_start,S.frame_end=0,n-1; bpy.app.handlers.frame_change_pre.append(pre); LIST=[]
+    if PART.get('points'):
+        for f in PART['list']: pre(type('F',(),{'frame_current':f}))
+        print('POINTS',SHOT,len(PART['list']),flush=True); os._exit(0)
 elif len(A)==2: # single looks
     for i in LIST: t0=time.time(); frame(i/FPS); S.render.filepath=os.path.join(OUT,f'{i:04d}.png'); bpy.ops.render.render(write_still=True); print(f'F {SHOT} {i} {time.time()-t0:.1f}s',flush=True)
 else: # a run of frames in one go, so the scene is kept between frames. Finished frames are skipped, so a stopped render can carry on.
