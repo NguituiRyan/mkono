@@ -39,7 +39,7 @@ while True:
         if time.time() - t0 > 1500: sys.exit("one.py: no turn in 25 minutes, try again later")
         time.sleep(1.5)
 try:
-    while free() < 700: # MB
+    while free() < 1200: # MB, the coordinator's limit since 23 Dec
         frozen()
         if not told: print(f"one.py: waiting, only {free():.0f} MB of memory free", flush=True); told = 1
         if time.time() - t0 > 1800: sys.exit("one.py: no free memory in 30 minutes, try again later")
