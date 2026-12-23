@@ -2,7 +2,7 @@
 import load from '@mujoco/mujoco';
 import wasmUrl from '@mujoco/mujoco/mujoco.wasm?url';
 import { ArmSim } from './arm.ts';
-import type { Genome, Score } from './arm.ts';
+import type { Genome, Pause, Score } from './arm.ts';
 import { Search } from './search.ts';
 import { PASS, personFor } from './world.ts';
 import type { Setup, Side } from './world.ts';
@@ -11,9 +11,9 @@ type In =
   | { t: 'learn'; job: number; setup: Setup; seed: number }
   | { t: 'halt' }
   | { t: 'replay'; id: number; side: Side; g: Genome }
-  | { t: 'live'; setup: Setup; g: Genome }
-  | { t: 'go'; dir: 1 | -1 }
-  | { t: 'stop' }
+  | { t: 'live'; setup: Setup; g: Genome; pause?: Omit<Pause, 'lip'> }
+  | { t: 'go'; dir: 1 | -1; closer: boolean }
+  | { t: 'stop'; id: number }
   | { t: 'end' };
 const post = (m: unknown, move: Transferable[] = []) => (self as unknown as Worker).postMessage(m, move);
 const mj = load({ locateFile: () => wasmUrl } as never);
@@ -22,7 +22,7 @@ const simFor = async (side: Side) => (sims[side] ??= new ArmSim(await mj, side))
 mj.then(() => post({ t: 'ready' }), (e: unknown) => post({ t: 'broken', message: String(e) }));
 
 let job = 0, timer = 0;
-const good = (x: Score) => x.reach < PASS.reach * 0.8 && x.spill === 0 && x.touch === 0 && x.faceSpeed < PASS.faceSpeed * 0.9;
+const good = (x: Score) => x.reach < PASS.reach * 0.8 && x.spill === 0 && x.touch === 0 && !x.bend && x.faceSpeed < PASS.faceSpeed * 0.9;
 
 async function learn(id: number, setup: Setup, seed: number) {
   const sim = await simFor(setup.side), p = personFor(setup); let s = new Search(seed), fresh = 0;
@@ -42,11 +42,11 @@ self.onmessage = async (ev: MessageEvent<In>) => {
   else if (m.t === 'halt') job = -1;
   else if (m.t === 'replay') { const r = (await simFor(m.side)).replay(m.g); post({ t: 'replay', id: m.id, ...r }, [r.joints.buffer, r.slosh.buffer]); }
   else if (m.t === 'live') {
-    job = -1; clearInterval(timer); const sim = await simFor(m.setup.side); sim.liveStart(m.g); let last = performance.now();
-    timer = self.setInterval(() => { const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; post({ t: 'state', ...sim.liveStep(dt) }); }, 16);
+    job = -1; clearInterval(timer); const sim = await simFor(m.setup.side); sim.liveStart(m.g, m.pause && { lip: personFor(m.setup).lip, ...m.pause }); let last = performance.now();
+    timer = self.setInterval(() => { const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; post({ t: 'state', ...sim.liveStep(dt), heard }); }, 16);
     live = sim;
-  } else if (m.t === 'go') live?.liveGo(m.dir);
-  else if (m.t === 'stop') live?.liveStop();
+  } else if (m.t === 'go') live?.liveGo(m.dir, m.closer);
+  else if (m.t === 'stop') { live?.liveStop(); heard = m.id; }
   else if (m.t === 'end') { clearInterval(timer); live = undefined; }
 };
-let live: ArmSim | undefined;
+let live: ArmSim | undefined, heard = 0; // heard: the last Stop the arm has acted on, sent back with every state

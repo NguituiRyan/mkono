@@ -8,11 +8,20 @@ export interface Person { lip: V3; head: V3; keepOut: Capsule[] }
 
 export const TRAY = { x: 0.47, y: 0, half: [0.17, 0.33] as const, top: 0.745 };
 export const ARM = { x: 0.36, y: 0.26, z: 0.745, shoulder: 0.05, upper: 0.30, fore: 0.28, cup: 0.098, cupDrop: 0.045 };
-export const CUP = { r: 0.034, h: 0.085, strawUp: 0.15, strawOut: 0.07 };
+export const CUP = { r: 0.034, h: 0.085, strawUp: 0.15, strawOut: 0.07, tea: 0.035 }; // tea: the middle of a full cup, above its base
 export const KETTLE: V3 = [0.55, 0.19, 0.745]; // y flips with the side the arm is on
 export const BEADS = 14;
-export const PASS = { reach: 0.015, faceSpeed: 0.35 }; // metres, metres per second
+export const PASS = { reach: 0.015, faceSpeed: 0.35, pause: 0.07, halt: 0.5 }; // metres, metres per second, metres, seconds. pause: at the pause before the face the straw may stand no nearer to the lips than this. halt: in the Stop check, the longest the arm may take from the press until the straw is slower than 1 cm/s
+export const PAUSE = { before: 0.1, pace: 0.5 }; // the pause before the face, when the app asks for it: metres from the lips, then the share of the practised pace for the last part
 export const DT = 0.005;
+/** Which tea estimate this code uses. 1: until 22 Dec 2026, pushed by the straw's tip, with the cup's tilt added the wrong way round. 2: pushed from the middle of the tea, with the tilt taken off. Recordings and results carry this number, because spill counts from different estimates can't be compared. */
+export const TEA = 2;
+/** The four motors, base to wrist. kp, kv: how stiffly they hold and how much they damp. most: the torque limit in Nm.
+ *  range: how far each joint can turn, in degrees, for an arm on the right (the base is mirrored on the left); null means no stops are modelled. No joint turns more than half a circle, so a cable along the arm never winds up.
+ *  Base: from straight ahead, past the tray and the person's front, to straight behind. Shoulder: 90 either way from upright. Elbow: from straight to 20 short of folded flat. Wrist: 90 either way from in line with the forearm, which is -90.
+ *  spare: how many degrees before its stops a movement has to stay. A movement that asks for more scores worse the further it goes, and is never accepted.
+ *  Set 23 Dec 2026. Before, the limits were 12, 15, 10 and 5 Nm and the joints had no stops. */
+export const MOTORS: { kp: number[]; kv: number[]; most: number[]; range: [number, number][] | null; spare: number } = { kp: [60, 90, 60, 20], kv: [5, 7, 5, 1.5], most: [4, 7, 5, 2.5], range: [[0, 180], [-90, 90], [0, 160], [-180, 0]], spare: 5 };
 export const sideSign = (s: Side) => (s === 'left' ? 1 : -1);
 
 const HIP: V3 = [0, 0, 0.62];

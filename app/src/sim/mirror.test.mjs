@@ -1,3 +1,4 @@
-import load from '@mujoco/mujoco'; import { ArmSim, person } from './arm.ts'; const mj = await load(); const R = new ArmSim(mj, 'right'), L = new ArmSim(mj, 'left'); let worst = 0;
+// node src/sim/mirror.test.mjs: an arm on the left scores exactly like its mirror image on the right
+import assert from 'node:assert/strict'; import load from '@mujoco/mujoco'; import { ArmSim, person } from './arm.ts'; const mj = await load(); const R = new ArmSim(mj, 'right'), L = new ArmSim(mj, 'left'); let worst = 0;
 for (let i = 0; i < 12; i++) { const g = Array.from({ length: 9 }, (_, j) => Math.sin(i * 9.1 + j * 3.7) * 0.8), a = R.attempt(person({ who: 'shosho', seat: 0.03, lean: 6, side: 'right' }), g), b = L.attempt(person({ who: 'shosho', seat: 0.03, lean: -6, side: 'left' }), g); worst = Math.max(worst, Math.abs(a.fit - b.fit)); }
-console.log('left/right mirror: worst difference', worst.toExponential(2), worst < 1e-6 ? 'PASS' : 'FAIL');
+console.log('left/right mirror: worst difference', worst.toExponential(2)); assert.ok(worst < 1e-6, `left and right differ by ${worst}`); process.exit(0);
