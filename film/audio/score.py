@@ -375,8 +375,8 @@ def bead_events():                                     # the recorded beads: a t
         for i in np.flatnonzero(c[1:] & ~c[:-1]) + 1: ev.append((i / fps, float(v[max(0, i - 2):i + 2].max()) * 2.2, int(iu[0][k]), 'meet'))
     side = b - b.mean(1, keepdims=True); return sorted((t, s, j, k, float(np.clip(side[int(t * fps), j, 0] / .03, -1, 1))) for t, s, j, k in ev)
 
-LEARN = [(0, 0), (1.6, 3), (3.2, 40), (5.0, 420), (6.9, 980), (9.5, 1700), (11.6, 2306), (12.0, 2320)]       # the same curve the picture draws the tries with
-def swell(buf):                                        # each of the 2,320 tries is one grain, at the moment its path starts, in the colour of its result
+LEARN = [(x, y if y <= 40 else PATHS['win'] if y == 2306 else PATHS['tries'] if y == 2320 else round(40 + (y - 40) * (PATHS['win'] - 40) / 2266)) for x, y in [(0, 0), (1.6, 3), (3.2, 40), (5.0, 420), (6.9, 980), (9.5, 1700), (11.6, 2306), (12.0, 2320)]]       # the same curve the picture draws the tries with: SHAPE and fitrun in film_shots.py
+def swell(buf):                                        # each try of the run is one grain, at the moment its path starts, in the colour of its result
     kinds = np.array(PATHS['kinds']); x, n = zip(*LEARN); tb = np.interp(np.arange(len(kinds)), n, x); a = [say('learn', i) - S['learn'] for i in range(5)]; f = lambda t, i, j: ease((t - a[i] + .15) / .35) * (1 - ease((t - a[j] + .1) / .35)); red, yel, gre = f(tb, 1, 2), f(tb, 2, 3), f(tb, 3, 4)
     w = np.where(kinds == 0, .55 + 1.1 * red - .32 * np.maximum(yel, gre), np.where(kinds == 1, .9 + 1.7 * yel - .5 * np.maximum(red, gre), .5 - .28 * np.maximum(red, yel) + .85 * gre)); rate = np.gradient(tb); g = np.clip((rate / .02) ** .5, .30, 1.6); chord = np.searchsorted((4.8, 6.9, 9.5), tb)
     pool = [[('B3', 'D4', 'F#4'), ('E3', 'G3', 'C#4'), ('G3', 'B3', 'D4'), ('A3', 'D4', 'F#4')], [('F#4', 'B4', 'D5'), ('G4', 'B4', 'C#5'), ('B4', 'C#5', 'F#5'), ('A4', 'D5', 'E5')], [('F#5', 'B5', 'D6'), ('G5', 'B5', 'E6'), ('F#5', 'B5', 'D6'), ('F#5', 'A5', 'D6')]]; r = np.random.default_rng(8); G = {}

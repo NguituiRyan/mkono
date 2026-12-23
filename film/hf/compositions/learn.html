@@ -41,7 +41,7 @@
         <div id="learn-k1" class="t kind"><span id="learn-c1" class="num">0</span><span class="s">touched</span></div>
         <div id="learn-k2" class="t kind"><span id="learn-c2" class="num">0</span><span class="s">neither</span></div>
         <p id="learn-key" class="s">One bead, 50 tries</p>
-        <h1 id="learn-win" class="t"><span class="w">Try</span> <span class="w hot num">2,307</span></h1>
+        <h1 id="learn-win" class="t"><span class="w">Try</span> <span class="w hot num">0</span></h1>
       </div>
       <script>
         (() => {
@@ -50,9 +50,11 @@
           const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, path, thread, pt, seen, shown, timeOf, sums, fmt, tag, tagText, MK } = Mk;
           const CHAIR = [1.7, 3.0], KETTLE = [3.25, 4.62]; // between the count landing and the first kind being named, one after the other
           tagText(tl, "#learn-chair", ...CHAIR, true); tagText(tl, "#learn-kettle", ...KETTLE);
-          const PER = 50, KIND = ["spilt", "touched", "clean"], X = [1470, 1640, 1810], TOP = 352, END = 790, R = 9.4, GO = 12.28, IN = [5.0, 7.66, 10.29], NAMED = [[5.0, 6.8], [6.8, 9.4], [9.4, 11.2]];
+          const PER = 50, KIND = ["spilt", "touched", "clean"], X = [1470, 1640, 1810], TOP = 352, END = 790, GO = 12.28, IN = [5.0, 7.66, 10.29], NAMED = [[5.0, 6.8], [6.8, 9.4], [9.4, 11.2]];
           // the moment every 50th try of a kind is in the air: that is when its bead drops
           const drops = sums.map((s, k) => { const out = []; let next = PER; for (let n = 1; n < s.length; n++) if (s[n] >= next) { out.push(Math.max(timeOf(n), IN[k] + 0.1 + out.length * 0.022)); next += PER; } return out; });
+          const R = Math.min(9.4, (END - TOP - 32) / (2 * Math.max(...drops.map((d) => d.length)))); // the longest string still fits
+          document.querySelector("#learn-win .num").textContent = fmt(MK.win + 1);
           tl.fromTo("#learn-fall", { opacity: 0 }, { opacity: 0.9, duration: 0.8 }, 0.7).to("#learn-fall", { opacity: 0.55, duration: 0.5 }, GO);
           gsap.set(["#learn-n", "#learn-tries"], { opacity: 0 }); tl.set("#learn-n", { opacity: 1 }, 0.9).set("#learn-tries", { opacity: 1 }, 1.02);
           tl.fromTo("#learn-n", { yPercent: -60, clipPath: "inset(60% -10% -20% -10%)" }, { yPercent: 0, clipPath: "inset(-20% -10% -20% -10%)", duration: 0.4, ease: "power3.out" }, 0.9);

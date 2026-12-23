@@ -194,7 +194,8 @@ def main():
     code = (ROOT / "blender" / "film_shots.py").read_text(encoding="utf-8")  # the picture's own try-number table and the moment the test starts moving
     for shot in STILL:
         add_still(shot, shots[shot], tracks[shot], code, T)
-    learn = [[float(x), float(y)] for x, y in re.findall(r"\(([\d.]+),([\d.]+)\)", re.search(r"^LEARN=\[(.*)\]", code, re.M).group(1))]
+    shape = [[float(x), float(y)] for x, y in re.findall(r"\(([\d.]+),([\d.]+)\)", re.search(r"^SHAPE=\[(.*?)\]", code, re.M).group(1))]
+    learn = [[x, y if y <= 40 else P["win"] if y == 2306 else P["tries"] if y == 2320 else round(40 + (y - 40) * (P["win"] - 40) / 2266)] for x, y in shape]  # as fitrun in film_shots.py
     data = {"learn": learn, "testgo": float(re.search(r"^TESTGO=([\d.]+)", code, re.M).group(1)), "real": real, "fps": FPS, "clock": {s["id"]: [s["start"], s["end"]] for s in T["shots"]}, "press": T["press"],
             "passes": next(s.get("passes") or PASSES for s in T["shots"] if s["id"] == "made"), "steps": next(s["steps"] for s in T["shots"] if s["id"] == "made"),
             "win": P["win"], "kinds": "".join(map(str, P["kinds"])), "tracks": tracks}

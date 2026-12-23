@@ -21,13 +21,14 @@
       <img id="thumb-pic" class="pic" src="assets/plates/thumb.jpg" alt="Shosho about to drink from the cup the arm holds" />
       <div id="thumb-fall" class="fall"></div>
       <canvas id="thumb-draw" class="draw" width="1920" height="1080"></canvas>
-      <p id="thumb-n" class="t hot">2,320</p>
+      <p id="thumb-n" class="t hot">0</p>
       <p id="thumb-tries" class="t">tries.</p>
       <p id="thumb-cup" class="t">One cup of tea.</p>
     </div>
     <script>
       // the film's own thread: many beads on it, and one of them is gold
       document.fonts.ready.then(() => {
+        document.getElementById("thumb-n").textContent = Mk.fmt(Mk.MK.kinds.length);
         const { bead, hang, thread } = Mk, x = document.getElementById("thumb-draw").getContext("2d"), L = hang(-30, 470, 1180, 452, 26, 0, 80), r = 21, C = ["tomato", "cream", "cobalt", "leaf"];
         thread(x, L, { w: 6 });
         for (let i = 0; 40 + i * r * 2.02 < L.len - 118; i++) { const p = L.at(40 + i * r * 2.02); bead(x, p.x, p.y, r, C[i % 4], p.a, { w: 6 }); }
