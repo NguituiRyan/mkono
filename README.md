@@ -25,7 +25,7 @@ All in simulation, on 23 December 2026. The full tables are in [app/src/sim/RESU
 | Eight setups: both people, either side, cushions to 8 cm, leaning | All passed, 14 of 14 beads, after 1,088 to 1,696 tries |
 | Straw to lips | 4 to 12 mm |
 | Stop pressed at 324 moments | None went over the spill limit. The first version did at 155 of them |
-| Time until the straw is still, in those stops | 0.34 s at most |
+| Time until the straw is still, in those stops | 0.34 s at most, in simulated time. On a busy laptop the page's own clock showed 0.31 to 0.53 s |
 | Cup and tea from 60 to 350 g, after practising with 160 g | 50 of 54 trips passed |
 | Person slumps after set-up | 1 degree: 14 of 18 passed. 2 degrees: 8 of 18. 3 degrees: none |
 
