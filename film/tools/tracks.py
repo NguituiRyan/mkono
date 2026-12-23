@@ -198,7 +198,7 @@ def main():
     learn = [[x, y if y <= 40 else P["win"] if y == 2306 else P["tries"] if y == 2320 else round(40 + (y - 40) * (P["win"] - 40) / 2266)] for x, y in shape]  # as fitrun in film_shots.py
     data = {"learn": learn, "testgo": float(re.search(r"^TESTGO=([\d.]+)", code, re.M).group(1)), "real": real, "fps": FPS, "clock": {s["id"]: [s["start"], s["end"]] for s in T["shots"]}, "press": T["press"],
             "passes": next(s.get("passes") or PASSES for s in T["shots"] if s["id"] == "made"), "steps": next(s["steps"] for s in T["shots"] if s["id"] == "made"),
-            "win": P["win"], "kinds": "".join(map(str, P["kinds"])), "tracks": tracks}
+            "miss": [round(P["miss"][k]["reach"] * 100) for k in ("lean", "seat", "boy")], "win": P["win"], "kinds": "".join(map(str, P["kinds"])), "tracks": tracks}
     stand = [s for s, r in real.items() if not r and POINTS[s]]
     head = ("// Written by film/tools/tracks.py. Do not edit by hand.\n" + ("// STAND-IN TRACKS (not from the final clips): " + ", ".join(stand) if stand
             else "// Real tracks for every shot, from the rendered clips.") + "\n")

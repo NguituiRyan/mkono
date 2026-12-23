@@ -1,8 +1,9 @@
-{"file": "blender/film.py", "samples": 24, "width": 1600, "height": 900, "note": "learn is done (cloud run 51035283853). test is last: the cloud version, kept in film/out/cloud-final, shows the old cup holder and is the fallback", "scenes": [
+{"file": "blender/film.py", "samples": 24, "width": 1600, "height": 900, "note": "every shot is new since 23 Dec: new recordings and repaired models, so no older frame can be mixed in", "scenes": [
 {"name": "thumb", "args": ["thumb"], "stills": [1], "width": 1920, "height": 1080, "samples": 80}, 
 {"name": "open", "args": ["open"], "frames": [0, 311]}, 
 {"name": "lips", "args": ["lips"], "frames": [0, 143]}, 
 {"name": "switch", "args": ["switch"], "frames": [0, 308]}, 
+{"name": "learn", "args": ["learn"], "frames": [0, 431]}, 
 {"name": "people", "args": ["people"], "frames": [0, 361]}, 
 {"name": "end", "args": ["end"], "frames": [0, 354]}, 
 {"name": "made", "args": ["made"], "frames": [0, 340]}, 

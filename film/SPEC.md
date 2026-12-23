@@ -15,10 +15,10 @@ STORY: Shosho would like her tea. Everybody sits differently, so the arm has to 
 BANNED: glass cards, HUD brackets, neon grids, purple gradients, lens flares, click rings drawn in 2D, everything fading and sliding up, titles that drift after landing, emoji, invented screens or numbers, and any claim that the arm is real, tested on people, safe or medical.
 
 ## Facts (nothing else may be claimed)
-- 2,320 tries in the recorded run: 1,134 spilt, 137 touched and didn't spill, 1,049 did neither. Try number 2,307 is the one it keeps. Order and kind of every try: `film/data/paths.json` `kinds` (0 spilt, 1 touched, 2 neither).
-- With Shosho's movement unchanged, the straw misses the lips by 7 cm when she leans, 9 cm when she sits on a cushion, and 13 cm when Baraka, 11, sits there.
+- 1,360 tries in the recorded run (23 Dec): 884 spilt, 53 touched and didn't spill, 423 did neither. Try number 1,347 is the one it keeps. Order and kind of every try: `film/data/paths.json` `kinds` (0 spilt, 1 touched, 2 neither).
+- With Shosho's movement unchanged, the straw misses the lips by 8 cm when she leans (8.2), 8 cm when she sits on a cushion (8.1), and 14 cm when Baraka, 11, sits there (13.6).
 - The exam is 14 loose beads. In the recorded run all 14 stay in.
-- After a press, the arm is at rest 0.215 s later: "stopped in about 0.2 s".
+- After a press, the arm is at rest 0.32 s later: "stopped in about 0.3 s". It slows along the path it practised.
 - The two arm sections are 30 cm and 28 cm long.
 - The app is real and live: mkono.rytrix.co.ke. The tablet shows the live app being used.
 - The five models: a robot arm, a wheelchair, a kettle, Shosho, Baraka. Designed in Blender, turned into finished models by Meshy.
@@ -30,8 +30,8 @@ The voice is the clock. `film/data/timeline.json` holds every shot's start and e
 | Shot | Film time | Picture | Titles and callouts |
 |---|---|---|---|
 | open | 0 to 10.4 | Close on the straw at Shosho's lips, sun, dust. Only the kettle steams: the tea she drinks is warm, not hot. Cut at 4.3 to the whole arm making the trip. | Nothing for the first 4 s: the picture does it. Then the name **Mkono**, large, 4.5 to 6.9. On the voice: **without spilling** (7.14), **without touching** (8.2). |
-| people | 10.4 to 22.467 | The real arm rests on the tray. An arm of light holds one fixed movement, so no cup misses near a real face. An amber dot marks the lips. She leans (3.05), sits on a cushion (4.94), becomes Baraka (7.09). The camera closes in from 9.4. | A thread from `tip` to `lip`, with the gap: **7 cm off**, **9 cm off**, **13 cm off**. "Baraka, 11" by his shoulder. On the last line: **One fixed movement won't do.** |
-| learn | 22.467 to 36.867 | Night. All 2,320 tries draw in the air while the camera circles. Red, yellow, green as they are named. From 11.3 they fall away and one gold path stays. | A live count of tries and of each kind, read from `kinds` at the same try number the picture shows. Words as well as colours: **spilt**, **touched**, **neither**. End: **Try 2,307**. |
+| people | 10.4 to 22.467 | The real arm rests on the tray. An arm of light holds one fixed movement, so no cup misses near a real face. An amber dot marks the lips. She leans (3.05), sits on a cushion (4.94), becomes Baraka (7.09). The camera closes in from 9.4. | A thread from `tip` to `lip`, with the gap: **8 cm off**, **8 cm off**, **14 cm off**. "Baraka, 11" by his shoulder. On the last line: **One fixed movement won't do.** |
+| learn | 22.467 to 36.867 | Night. All 1,360 tries draw in the air while the camera circles. Red, yellow, green as they are named. From 11.3 they fall away and one gold path stays. | A live count of tries and of each kind, read from `kinds` at the same try number the picture shows. Words as well as colours: **spilt**, **touched**, **neither**. End: **Try 1,347**. |
 | test | 36.867 to 47.233 | Down into a clear cup of 14 beads. The movement runs in real time from 3.35 to 9.0. | Count 1 to 14 on "Fourteen loose beads" (2.80 to 4.95), each number on its own bead (`b0` to `b13`). While it moves: **Lose one, and it fails.** At 9.05: **14 of 14**. |
 | sit | 47.233 to 50.167 | Morning returns and Shosho appears in the chair with a line of light. | None. |
 | switch | 50.167 to 60.467 | Through her own eyes: the real app on a tablet at the left edge of her tray, and one big button below it, within her reach. Cut on the first press (5.283) to the arm at work, with the button in front. Presses at 5.283, 7.733 and 10.4. The stop eases along the tested path. | **One switch.** Then a thread to the tablet: "The real app". At 5.283 "Bring the tea". At 7.733 the arm eases to a stop and **Stopped** hangs off the wrist. No time is printed until it has been measured. |

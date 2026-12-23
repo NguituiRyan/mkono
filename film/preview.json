@@ -1,0 +1,10 @@
+{"file": "blender/film.py", "samples": 12, "width": 960, "height": 540, "note": "small pictures of every shot, to look at before the night starts: python film/tools/night.py --stop 23:30 --config film/preview.json --out film/out/preview", "scenes": [
+{"name": "open", "args": ["open"], "stills": [40, 200]},
+{"name": "lips", "args": ["lips"], "stills": [20, 110]},
+{"name": "switch", "args": ["switch"], "stills": [100, 170, 232, 300]},
+{"name": "learn", "args": ["learn"], "stills": [100, 250, 420]},
+{"name": "people", "args": ["people"], "stills": [120, 200, 345]},
+{"name": "end", "args": ["end"], "stills": [60, 200, 340]},
+{"name": "made", "args": ["made"], "stills": [20, 178, 232, 300]},
+{"name": "sit", "args": ["sit"], "stills": [50]},
+{"name": "test", "args": ["test"], "stills": [60, 140, 300]}]}

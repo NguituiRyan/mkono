@@ -28,9 +28,9 @@
         <div id="people-fall2" class="fall"></div>
         <canvas id="people-draw" class="draw" width="1920" height="1080"></canvas>
 
-        <p id="people-g0" class="t gap"><span id="people-n0" class="num hot">7</span> <small>cm off</small></p>
-        <p id="people-g1" class="t gap"><span id="people-n1" class="num hot">9</span> <small>cm off</small></p>
-        <p id="people-g2" class="t gap"><span id="people-n2" class="num hot">13</span> <small>cm off</small></p>
+        <p id="people-g0" class="t gap"><span id="people-n0" class="num hot">0</span> <small>cm off</small></p>
+        <p id="people-g1" class="t gap"><span id="people-n1" class="num hot">0</span> <small>cm off</small></p>
+        <p id="people-g2" class="t gap"><span id="people-n2" class="num hot">0</span> <small>cm off</small></p>
         <p id="people-who" class="t">Baraka, 11<span class="by">made with Meshy</span></p>
         <h1 id="people-end" class="t"><span class="l"><span class="w">One</span> <span class="w hot">fixed</span></span><span class="l"><span class="w">movement</span></span><span class="l"><span class="w">won't</span> <span class="w">do.</span></span></h1>
       </div>
@@ -38,9 +38,9 @@
         (() => {
           const tl = gsap.timeline({ paused: true }), D = 12.066667;
 
-          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, thread, pt, seen, ORDER } = Mk;
+          const { E, ramp, clamp, lerp, ring, scene, el, bead, hang, thread, pt, seen, ORDER, MK } = Mk;
           // each miss: when the beads start to thread on, when they let go, and how many centimetres
-          const G = [{ on: 3.42, off: 4.56, n: 7, step: 0.055 }, { on: 5.42, off: 6.76, n: 9, step: 0.055 }, { on: 8.4, off: 9.3, n: 13, step: 0.04 }], WHO = [7.42, 8.24]; // Baraka's name is gone before the 13 starts to count
+          const G = [{ on: 3.42, off: 4.56, n: MK.miss[0], step: 0.055 }, { on: 5.42, off: 6.76, n: MK.miss[1], step: 0.055 }, { on: 8.4, off: 9.3, n: MK.miss[2], step: 0.04 }], WHO = [7.42, 8.24]; // Baraka's name is gone before the third number starts to count
           G.forEach((g, i) => { gsap.set("#people-g" + i, { opacity: 0 }); tl.set("#people-g" + i, { opacity: 1 }, g.on).set("#people-g" + i, { opacity: 0 }, g.off + 0.12); tl.fromTo("#people-g" + i, { scale: 0.86, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.34, ease: "back.out(2.2)" }, g.on); tl.to("#people-g" + i, { y: 26, scaleY: 0.2, duration: 0.12, ease: "power2.in" }, g.off); });
           tl.fromTo("#people-fall", { opacity: 0 }, { opacity: 0.92, duration: 0.5 }, 3.1).to("#people-fall", { opacity: 0, duration: 0.5 }, 9.26);
           tl.fromTo("#people-who", { opacity: 0, clipPath: "inset(-20% 100% -40% -5%)" }, { opacity: 1, clipPath: "inset(-20% -5% -40% -5%)", duration: 0.22, ease: "power2.out" }, WHO[0] + 0.06).to("#people-who", { opacity: 0, duration: 0.14 }, WHO[1]);
