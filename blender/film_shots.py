@@ -117,6 +117,7 @@ def f_sit(t):
     play(RUN['open'],0); night(1-ease(t/1.9)); k=ease((t-.35)/1.75); cut([Z.shosho],.35+1.15*k if t>.35 else -9); dim(Z.gm,1.2*(1-ease((t-.7)/1.2))); upd(); j=t/2.95; shoot(mixv((2.35,1.5,1.12),(2.0,1.42,1.22),ease(j)),(.12,0,.9),40,(.1,0,1.0),3.2,t); dust_at(t+50); steam_at(t+50)
 
 # ---- switch: the real app on a tablet, one big button, and the arm behind it
+RUN2=D('run_stop2.json') # Stop, carry on, the pause before the face, "Come closer", and the lips: one real run
 APP=next((d for d in(os.path.join(ROOT,'film','app'),os.path.join(ROOT,'film','out','app')) if os.path.isdir(d)),''); PR=TL['press']
 # Seen first through her own eyes: the button stands on her tray, and the tablet on a stalk at the tray's left edge, turned to her face.
 BTN=(.365,.235,.745); TAB=(.30,.42,.86); EYES=(.09,0,1.23)
@@ -131,7 +132,7 @@ POV=((.13,.02,1.265),(.14,.03,1.25),(.33,.33,.80),(.33,.32,.805),30); SIDE=((1.6
 def f_switch(t):
     fr=int(round(t*FPS)); p=next((x for x in(os.path.join(APP,f'{fr:04d}.{e}') for e in('webp','png')) if os.path.exists(x)),None)
     if p: old=Z.imn.image; Z.imn.image=bpy.data.images.load(p); bpy.data.images.remove(old)
-    play(RUN['stop'],max(0,t-PR['go'])); q=ease(press(t)*1.4); Z.btn.location.z=-.0075*q; Z.dm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.02+1.6*q; since=min([t-x for x in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']) if t>=x] or [9]); s=1+.75*out3(since/.45); Z.pulse.scale=(s,s,1); Z.pk.inputs[1].default_value=0; Z.pk.inputs[2].default_value=3.2*(1-min(1,since/.45))**1.5
+    play(RUN2['stop'],max(0,t-PR['go'])); q=ease(press(t)*1.4); Z.btn.location.z=-.0075*q; Z.dm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.02+1.6*q; since=min([t-x for x in(PR['go'],PR['go']+PR['stop'],PR['go']+PR['resume']) if t>=x] or [9]); s=1+.75*out3(since/.45); Z.pulse.scale=(s,s,1); Z.pk.inputs[1].default_value=0; Z.pk.inputs[2].default_value=3.2*(1-min(1,since/.45))**1.5
     upd(); btn=Z.bt.matrix_world.translation
     if t<PR['go']+.1: a=ease(t/5.6); shoot(mixv(POV[0],POV[1],a),mixv(POV[2],POV[3],a),POV[4],Vector(TAB),5.6,t,.8) # what she sees; the cut comes on the press
     else: a=ease((t-PR['go'])/5.2); shoot(mixv(SIDE[0],SIDE[1],a),mixv(SIDE[2],SIDE[3],a),SIDE[4],mixv(tipw(),LIP['shosho'],.2),5.0,t,.8)
@@ -142,7 +143,7 @@ def f_switch(t):
 # ---- lips: in profile, against the window
 def b_lips(): room(); furniture(); arm(); person('shosho'); dust(420); upd(); steam(None,spout(),.03,.2,1.3); Z.key.data.energy=60
 def f_lips(t):
-    play(RUN['stop'],t+SH['lips']['start']-SH['switch']['start']-PR['go']); upd(); k=ease(t/5.4+.05); tip=tipw(); shoot(mixv((.66,1.62,1.13),(.50,1.42,1.15),k),mixv((.15,-.05,1.085),(.12,-.04,1.095),k),56,mixv(tip,LIP['shosho'],.6),2.4,t); dust_at(t+70); steam_at(t+70); track('tip',tip,int(round(t*FPS)))
+    play(RUN2['stop'],t+SH['lips']['start']-SH['switch']['start']-PR['go']); upd(); k=ease(t/5.4+.05); tip=tipw(); shoot(mixv((.66,1.62,1.13),(.50,1.42,1.15),k),mixv((.15,-.05,1.085),(.12,-.04,1.095),k),56,mixv(tip,LIP['shosho'],.6),2.4,t); dust_at(t+70); steam_at(t+70); track('tip',tip,int(round(t*FPS)))
 
 # ---- made: a ring of plinths. Each carries the picture that was given to Meshy; passing through a line of light, it comes out as Meshy's 3D model. Then the arm is cut at its joints and bends.
 MODELS=['arm','chair','kettle','shosho','baraka']; R0=1.75; EYE=(0,R0+2.3,.98); TGT=(0,R0,.56); JZ=dict(base=0,upper=.05,fore=.35,hand=.63)

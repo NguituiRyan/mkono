@@ -29,10 +29,10 @@ if os.name == 'nt':                                    # stay out of the way on 
 SR = 48000
 HERE = Path(__file__).resolve().parent; FILM = HERE.parent; OUT = FILM / 'out' / 'audio'; TMP = OUT / 'tmp'
 load = lambda p: json.loads((FILM / p).read_text(encoding='utf-8'))
-TL, RUN, PATHS = load('data/timeline.json'), load('data/run.json'), load('data/paths.json')
+TL, RUN, RUN2, PATHS = load('data/timeline.json'), load('data/run.json'), load('data/run_stop2.json'), load('data/paths.json')
 SH = {s['id']: s for s in TL['shots']}; S = {k: v['start'] for k, v in SH.items()}; S['out'] = TL['total']
 say = lambda shot, i, k='a': S[shot] + SH[shot]['say'][i][k]
-GO = S['switch'] + TL['press']['go']; STOP = GO + TL['press']['stop']; RESUME = GO + TL['press']['resume']
+GO = S['switch'] + TL['press']['go']; STOP = GO + TL['press']['stop']; RESUME = GO + TL['press']['resume']; CLOSER = GO + RUN2['times']['finish']
 made = lambda k, *d: [S['made'] + x for x in SH['made'].get(k, d)]
 STEPS = made('steps'); TURN = made('turn', 4.75, 8.9); CROSS = made('passes', 4.95, 5.91, 6.83, 7.74, 8.9); XB = (8, 9.5, 11, 12.5, 14.5)      # the ring turns without stopping; each model passes the line of light, on these beats
 LINE = made('line', 4.45, 5.2, 8.55, 9.2); CUTS = made('cuts', 9.28, 9.34, 9.40); PARTS = made('parts', 9.48, 9.86); SHUT, BENT = made('bend', 10.22, 11.07)      # the line slides in and out; the arm is cut at three joints, comes apart, closes, and bends
@@ -341,7 +341,7 @@ def ring(x, r=.12):                                    # how fast the ring of mo
     u = x * x / (2 * r * (1 - r)) if x < r else 1 - (1 - x) ** 2 / (2 * r * (1 - r)) if x > 1 - r else (x - r / 2) / (1 - r); return float(min(1., x / r, (1 - x) / r) * (1 - .55 * np.cos(8 * np.pi * u)) / 1.55)
 
 def joints():                                          # the joint angles exactly as the film plays them, as speed, 240 times a second
-    fs = 240; t = np.arange(int(TL['total'] * fs)) / fs; q = np.full((len(t), 4), np.nan); R = {k: np.array(RUN[k]['q']).reshape(-1, 4) for k in ('open', 'stop', 'exam')}; reps = [np.array(r['q']).reshape(-1, 4) for r in RUN['reps']]
+    fs = 240; t = np.arange(int(TL['total'] * fs)) / fs; q = np.full((len(t), 4), np.nan); R = {k: np.array((RUN2 if k == 'stop' else RUN)[k]['q']).reshape(-1, 4) for k in ('open', 'stop', 'exam')}; reps = [np.array(r['q']).reshape(-1, 4) for r in RUN['reps']]
     def read(v, x, fps): i = np.clip(x * fps, 0, len(v) - 1.001); return np.stack([np.interp(i, np.arange(len(v)), v[:, j]) for j in range(4)], 1)
     speed = np.zeros((len(t), 4))
     def lay(a, b, fn):
@@ -411,7 +411,7 @@ def make_fx():
     put(near, air(1.85, lambda u: 500 + 2300 * u, bump(.55, .27, .2), 5, (-.15, .15), .6), S['sit'] + .35, .115); cue('sit: the line of light', S['sit'] + .35)
     # switch: choices light up (times measured from the filmed app; the last, after the stop, is barely there), then the button. The picture cuts to the arm on the press, so no air there
     for i, k in enumerate((.333, 1.233, 2.133, 3.033, 3.933, 4.833, 9.5)): t = S['switch'] + k; put(near, modal(((740, 1, 120), (1660, .3, 200)), .06, 130 + i, .2, 2600, 30), t, .030 if i < 6 else .010, -.25); cue('switch: a choice lights', t)
-    for i, (t, g) in enumerate(((GO, .40), (STOP, .46), (RESUME, .24))): put(near, button(i, True), t, g, .12); put(near, button(i, False), t + .115, g * .42, .12); cue(('switch: press, bring the tea', 'switch: press, stop', 'lips: press, carry on')[i], t)
+    for i, (t, g) in enumerate(((GO, .40), (STOP, .46), (RESUME, .24), (CLOSER, .24))): put(near, button(i, True), t, g, .12); put(near, button(i, False), t + .115, g * .42, .12); cue(('switch: press, bring the tea', 'switch: press, stop', 'lips: press, carry on', 'lips: press, come closer')[i], t)
     # made: the pictures turn in one by one. Then the ring never stops: one long rising breath, as fast and as slow as the ring itself
     for i, t in enumerate(STEPS[1:]): put(near, air(.62, lambda u: 210 + 160 * np.sin(np.pi * u), bump(.5, .19, .19), 10 + i, (.45, -.45), .7), t - .30, .10); cue(f'made: design {i + 2} turns in', t - .30)
     put(near, air(TURN[1] - TURN[0], lambda u: 300 * 2 ** (1.7 * u + .6 * ring(u)), lambda u: ring(u) ** .8 * (.65 + .5 * u), 14, (.3, -.3), .65), TURN[0], .15); cue('made: the ring starts to turn', TURN[0])
