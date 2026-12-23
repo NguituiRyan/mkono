@@ -16,7 +16,7 @@ function learn(setup, seed, keep) { // the same strategy as the app: three searc
     if (I.s.generation >= 60) I.s = new Search(I.seed + ++I.n * 7001); const g = I.s.ask(), r = g.map((x, i) => sim.attempt(p, x, keep && i < 2)); I.s.tell(r.map((x) => x.fit)); const b = r.reduce((a, x, i) => (x.fit > r[a].fit ? i : a), 0), x = r[b];
     tries += 16; spilt += r.filter((q) => q.spill > 0).length; touched += r.filter((q) => q.touch > 0).length;
     if (keep) rounds.push({ tries, spilt, touched, trails: [r[0], ...g.filter((_, i) => i && r[i].touch > 0 && r[i].spill === 0).slice(0, 1).map((y) => sim.attempt(p, y, true)), sim.attempt(p, g[b], true)].map((q) => ({ k: kind(q), p: r4(q.path, 1e3) })), sample: g[0], best: g[b] });
-    if (x.reach < PASS.reach * 0.8 && x.spill === 0 && x.touch === 0 && x.faceSpeed < PASS.faceSpeed * 0.9) { const e = sim.exam(p, g[b], HZ); if (e.passed) return { g: g[b], e, tries, spilt, touched, rounds }; }
+    if (x.reach < PASS.reach * 0.8 && x.spill === 0 && x.touch === 0 && !x.bend && x.faceSpeed < PASS.faceSpeed * 0.9) { const e = sim.exam(p, g[b], HZ); if (e.passed) return { g: g[b], e, tries, spilt, touched, rounds }; }
   }
   throw new Error('no pass');
 }
