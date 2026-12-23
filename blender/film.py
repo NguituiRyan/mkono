@@ -109,9 +109,9 @@ def furniture(chair=True):
     n=len(P); me=grid([(x,y,0) for x,y in P]+[(x,y,.02) for x,y in P],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]); w=mottle(mat('wood',COL['wood'],.32,0,.35),'4A2412','84491F',9,(.35,9,1)); bump(w,40,.25,1,.001,(.3,12,1)); Z.tray=obj('tray',me,None,(TRAY[0],0,TRAY[3]-.02),w,False); b=Z.tray.modifiers.new('b','BEVEL'); b.width=.004; b.segments=3; b.limit_method='ANGLE'
     br=mat('brass',COL['brass'],.25,.95)
     for s in(-1,1): o=lathe('rail',[(0,-.17),(.009,-.17),(.009,.17),(0,.17)],br,None,(.2,s*.225,TRAY[3]-.03),24,(0,math.pi/2,0))
-FEET=dict(shosho=0,baraka=0) # how far the footplates are raised for each person, in metres
-def feet(who):
-    if getattr(Z,'feet',None): Z.feet.location.z=FEET[who]
+FEET=dict(shosho=-.0316,baraka=.0812) # how far the footplates are raised for each person, in metres, from blender/repair_check.py feet; add the cushion on top
+def feet(who,seat=0):
+    if getattr(Z,'feet',None): Z.feet.location.z=FEET[who]+seat
 def person(who,seat=0,lean=0):
     if not hasattr(Z,who): e=empty(who+'_e'); o=list(model(who).values())[0]; o.parent=e; o.location=-HIP; setattr(Z,who,o); setattr(Z,who+'_e',e)
     e=getattr(Z,who+'_e'); e.location=HIP+Vector((0,0,seat)); e.rotation_euler.x=-math.radians(lean); return getattr(Z,who)

@@ -28,6 +28,10 @@ def same_pictures(x, y):
     tell(raw(x) == raw(y), 'textures unchanged, byte for byte')
 def edges(S): # edges used once (open) and more than twice, as (n, 2, 3) points
     P = np.round(S[:, :, :3].reshape(-1, 3) * 1e5).astype(np.int64); u, i = np.unique(P, axis=0, return_inverse=True); i = i.reshape(-1, 3); i = i[(i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 0] != i[:, 2])]; E = np.sort(np.concatenate([i[:, [0, 1]], i[:, [1, 2]], i[:, [2, 0]]]), 1); e, n = np.unique(E, axis=0, return_counts=True); return u[e[n == 1]] / 1e5, u[e[n > 2]] / 1e5
+def holes(E, tol=.0003): # the open edges with no other open edge within 0.3 mm of their middle; the rest are seams between texture patches that touch
+    if not len(E): return np.zeros(0, bool)
+    from scipy.spatial import cKDTree
+    t = np.linspace(.04, .96, 24)[None, :, None]; P = (E[:, None, 0] * (1 - t) + E[:, None, 1] * t).reshape(-1, 3); own = np.repeat(np.arange(len(E)), 24); d, i = cKDTree(P).query(E.mean(1), k=40); d[own[i] == np.arange(len(E))[:, None]] = 9; return d.min(1) > tol
 def length(E): return float(np.linalg.norm(E[:, 0] - E[:, 1], axis=1).sum()) if len(E) else 0.
 
 def arm(x, y):
@@ -38,11 +42,11 @@ def arm(x, y):
         for k in D:
             E = edges(np.concatenate([s for n, s in D[k].items() if n not in ('core', 'foot', 'joint')]))[0]; c = E.mean(1) + [0, 0, Z[k]] if len(E) else np.zeros((0, 3)); hid = np.zeros(len(E), bool)
             for t in range(3): f = m['barrels'][t]; hid |= (np.hypot(c[:, 0], c[:, 2] - JOINT[t]) < f['R'] / 1000 - .0006) & (np.abs(c[:, 1]) < f['L'] / 1000)
-            if k == 'base': r = np.hypot(c[:, 0], c[:, 1]); hid |= (c[:, 2] < .0) | ((r < m['foot']['cut'] / 1000 + .0004) & new)
-            out[k] = (E[~hid], c[~hid])
+            if k == 'base': r = np.hypot(c[:, 0], c[:, 1]); hid |= (c[:, 2] < .0) | ((np.abs(c[:, 2] - m['foot']['cut'] / 1000) < 1e-4) & new) # the trimmed edge, which the new rim starts from
+            h = ~hid & holes(E); out[k] = (E[h], c[h])
         return out
     a, e = showing(A, False), showing(B, True)
-    for k in e: tell(length(e[k][0]) < max(.012, .15 * length(a[k][0])), f'{k}: open edges in sight, before {length(a[k][0]) * 1000:.0f} mm, after {length(e[k][0]) * 1000:.0f} mm' + (f', around {np.round(np.median(e[k][1], 0), 3)}' if len(e[k][1]) else ''))
+    for k in e: tell(length(e[k][0]) < max(.012, .15 * length(a[k][0])), f'{k}: holes in sight wider than 0.3 mm, edge length before {length(a[k][0]) * 1000:.0f} mm, after {length(e[k][0]) * 1000:.0f} mm' + (f', around {np.round(np.median(e[k][1], 0), 3)}' if len(e[k][1]) else ''))
     for k, t in own.items(): # a barrel that is truly round about the joint looks the same at every angle, so checking it once covers the whole range
         S = B[k]['joint']; V = np.unique(np.round(S[..., :3].reshape(-1, 3), 6), axis=0); f = m['barrels'][t]; h = np.hypot(V[:, 0], V[:, 2]); drum = V[(h > f['R'] / 1000 - 1e-4) & (h < f['R'] / 1000 + 1e-4) & (np.abs(V[:, 1]) < f['L'] / 1000)]; tell(len(drum) > 40 and np.ptp(np.hypot(drum[:, 0], drum[:, 2])) < 2e-5, f'{k}: barrel round about its joint to {np.ptp(np.hypot(drum[:, 0], drum[:, 2])) * 1000 if len(drum) else -1:.3f} mm, {len(drum)} points'); o, n = edges(S); tell(len(o) == 0, f'{k}: new parts closed, {len(o)} open edges')
         E = edges(np.concatenate([s for n, s in B[k].items() if n != 'joint']))[0]; r = np.hypot(E[..., 0], E[..., 2]); near = r.max(1) < .97 * f['R'] / 1000; tell(near.sum() > 20 and r[near].min() > .80 * f['R'] / 1000, f'{k}: neck ends {near.sum()} edges inside its own barrel')
@@ -51,7 +55,7 @@ def arm(x, y):
     q = V[(V[:, 2] > f['turntable'] / 1000) & (V[:, 2] < f['rim'] / 1000)]; q = q[np.abs(q[:, 1]) < D['L'] / 1000 + 1e-4]; worst = f['wall'] - np.hypot(q[:, 0], q[:, 1]).max() * 1000; tell(worst > 0, f'foot: the drum clears the rim by {worst:.1f} mm at every angle'); V = V[(V[:, 2] > f['turntable'] / 1000) & (V[:, 2] < f['rim'] / 1000)]; print(f'       white end discs reach {np.hypot(V[:, 0], V[:, 1]).max() * 1000:.1f} mm against a wall at {f["wall"]:.1f} mm (over it, they dip into the rim on a clean line)')
     H = B['hand']['joint'][..., :3]; H = np.concatenate([H.reshape(-1, 3), points(B['hand']['joint'], 200000)[0], points(B['hand']['Material_0'], 300000)[0]]); H = H[H[:, 0] > .045]; r = np.hypot(H[:, 0] - CUP['x'], H[:, 1]); z = H[:, 2]
     under = z[(r < .028) & (z < .02)].max(); tell(abs(under - CUP['z']) < .0004, f'cup: its floor is {(CUP["z"] - under) * 1000:.2f} mm under it'); side = (z > CUP['z'] + .001) & (z < CUP['z'] + CUP['h']); tell(abs(r[side].min() - CUP['r']) < .0002, f'cup: the nearest thing beside it is at {r[side].min() * 1000:.2f} mm, its own side is at {CUP["r"] * 1000:.1f} mm')
-    ang = np.degrees(np.arctan2(H[:, 1], H[:, 0] - CUP['x'])) % 360; touch = [bool((side & (np.abs(ang - w) < 8) & (r < CUP['r'] + .0002)).any()) for w in (60, 180, 300)]; tell(all(touch), f'cup: touched by the pads at 60, 180 and 300 degrees {touch}'); above = z > m['ring'][3] / 1000 + .0064; tell(not above.any() or r[above].min() > CUP['rim'] + .001, f'cup: way in from above is {r[above].min() * 1000 if above.any() else 99:.1f} mm wide in radius, its widest point is {CUP["rim"] * 1000:.1f} mm; it stands {(CUP["z"] + CUP["h"]) * 1000 - m["ring"][3] - m["ring"][4]:.0f} mm above the ring for a helper to hold')
+    ang = np.degrees(np.arctan2(H[:, 1], H[:, 0] - CUP['x'])) % 360; touch = [bool((side & (np.abs(ang - w) < 8) & (r < CUP['r'] + .0002)).any()) for w in (60, 180, 300)]; tell(all(touch), f'cup: held by the collar at 60, 180 and 300 degrees {touch}'); above = z > m['ring'][4] / 1000 + .0056; tell(not above.any() or r[above].min() > CUP['rim'] + .001, f'cup: way in from above is {r[above].min() * 1000 if above.any() else 99:.1f} mm wide in radius, its widest point is {CUP["rim"] * 1000:.1f} mm; it stands {(CUP["z"] + CUP["h"]) * 1000 - m["ring"][4] - m["ring"][5]:.0f} mm above the ring for a helper to hold')
 
 def chair(x, y):
     sound(y, ['chair', 'feet']); same_pictures(x, y); _, _, A = parts(x); _, _, B = parts(y); n = sum(len(s) for s in A['chair'].values()); k = len(B['chair']['Material_0']) + len(B['feet']['Material_0']); tell(abs(n - k) < 60,f'Meshy faces: {n} before, {k} after, shared between chair and feet')

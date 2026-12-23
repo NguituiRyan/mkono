@@ -5,7 +5,7 @@
 build_web.py runs it on the arm and the chair after exporting them, and it can be run on a finished file. A repaired file is left alone.
 It measures the model it is given and prints what it found; a number it could not measure is marked "assumed".
 arm:   each barrel becomes one closed, truly round barrel with Meshy's own measurements and paint, centred on the physics joint, so it can turn to any
-       angle. The necks and the foot are trimmed on smooth curves and closed. The basket gets a floor and three pads that hold the cup at 34 mm.
+       angle. The necks and the foot are trimmed on smooth curves and closed. The basket gets a floor and a snug collar on three spokes that holds the cup at 34 mm.
 chair: the footplates and their tubes become a second node, `feet`, with no translation. Its z is how far the plates are raised; its tubes slide in
        sleeves on the frame."""
 import io, json, struct, sys
@@ -14,8 +14,8 @@ CT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = 
 JOINT = (.05, .35, .63)                                  # joint heights with the arm straight up (ARM in app/src/sim/world.ts)
 NODES = [('base', 0.), ('upper', .05), ('fore', .35), ('hand', .63)]
 BARREL = [((0., .0482), .0435, (0., 1.), .0425), ((0., .3514), .0356, (0., 1.), .0392), ((.004, .6306), .0262, (1., 0.), .05)] # first guess: Meshy's axis (x, z), radius, which way the neck leaves it, half length
-CUP = dict(x=.098, z=-.045, r=.0344, rim=.0362, h=.085)  # the drawn cup from the wrist joint: axis, underside, side at the pads' height, widest point, height
-RAISE = (-.02, .18)                                      # how far the footplates may travel, metres
+CUP = dict(x=.098, z=-.045, r=.0344, rim=.0362, h=.085)  # the drawn cup from the wrist joint: axis, underside, side at the collar's height, widest point, height
+RAISE = (-.04, .17)                                      # how far the footplates may travel, metres
 PAINT = dict(brass=(.74, .60, .35), cream=(.94, .91, .84), blue=(.12, .25, .65), wood=(.42, .22, .13))
 say = lambda *a: print('repair:', *a, flush=True)
 
@@ -129,20 +129,11 @@ def turned(bands, axis, seg): # bands: [(uv, [(along, radius), ...])], one profi
     return np.concatenate(out)
 def arc(c, r, a0, a1, n): t = np.radians(np.linspace(a0, a1, n + 1)); return [(c[0] + r * np.cos(x), c[1] + r * np.sin(x)) for x in t] # (along, radius)
 def barrel(D, uv, seg, n): # brass drum, white disc, blue ring, wooden button, the same on both ends
-    R, L, b = D['R'], D['L'], .08 * D['R']; e = min(.0012, .3 * (D['yc'] - D['L'])); g = min(.0008, .3 * (D['yb'] - D['yc'])); t = np.radians(np.linspace(0, 90, n + 2))
+    R, L, b = D['R'], D['L'], .13 * D['R']; e = min(.003, .45 * (D['yc'] - D['L'])); g = min(.0016, .4 * (D['yb'] - D['yc']), .5 * (D['rb'] - D['rw'])); t = np.radians(np.linspace(0, 90, n + 2))
     half = [('brass', [(0, R)] + arc((L - b, R - b), b, 90, 0, n) + [(L, D['rc'])]), ('cream', [(L, D['rc'])] + arc((D['yc'] - e, D['rc'] - e), e, 90, 0, n) + [(D['yc'], D['rb'])]),
             ('blue', [(D['yc'], D['rb'])] + arc((D['yb'] - g, D['rb'] - g), g, 90, 0, n) + [(D['yb'], D['rw'])]), ('wood', [(D['yb'] + (D['yw'] - D['yb']) * np.sin(x), D['rw'] * max(0., np.cos(x) - 1e-9)) for x in t])]
     half[3][1][-1] = (D['yw'], 0.)
     return turned([(uv[k], [(-y, r) for y, r in p[::-1]]) for k, p in half[::-1]] + [(uv[k], p) for k, p in half], 'y', seg)
-def pad(half, r, uv, n=4): # a box with rounded edges, about its own centre
-    S = []; g = np.linspace(-1, 1, 2 * n + 1); h = np.array(half, float); inner = h - r; at = lambda x, k: np.where(np.abs(x) < .5, 2 * x * inner[k], np.sign(x) * (inner[k] + (2 * np.abs(x) - 1) * r)) # half of the lines go to the round edge
-    for ax in range(3):
-        for s in (-1, 1):
-            u, v = np.meshgrid(g, g, indexing='ij'); P = np.zeros(u.shape + (3,)); i, k = (ax + 1) % 3, (ax + 2) % 3; P[..., ax] = s * h[ax]; P[..., i] = at(u, i); P[..., k] = at(v, k); Q = np.clip(P, -inner, inner); D = P - Q; D /= np.linalg.norm(D, axis=2, keepdims=True)
-            V = np.concatenate([Q + r * D, D, np.broadcast_to(np.array(uv, float), u.shape + (2,))], 2); a, b, c, d = (V[x, y].reshape(-1, 8) for x, y in ((np.s_[:-1], np.s_[:-1]), (np.s_[1:], np.s_[:-1]), (np.s_[1:], np.s_[1:]), (np.s_[:-1], np.s_[1:]))); S.append(quads(a, b, c, d) if s > 0 else quads(a, d, c, b))
-    return np.concatenate(S)
-def bent(S, mid, ang, z): # x = around, y = outwards, z = up: wraps a pad around an upright axis at radius `mid`
-    a = ang + -S[..., 0] / mid; r = mid + S[..., 1]; T = S.copy(); T[..., 0], T[..., 1], T[..., 2] = r * np.cos(a), r * np.sin(a), S[..., 2] + z; nx, ny = S[..., 3], S[..., 4]; T[..., 3] = ny * np.cos(a) + nx * np.sin(a); T[..., 4] = ny * np.sin(a) - nx * np.cos(a); return T
 def moved(S, t, R=None): T = S.copy(); T[..., :3] = (S[..., :3] if R is None else S[..., :3] @ R.T) + np.array(t); T[..., 3:6] = S[..., 3:6] if R is None else S[..., 3:6] @ R.T; return T
 def rod(p, q, r, uv, seg, n=2, e=.0015): # a round bar with softened ends, from p to q
     p, q = np.array(p, float), np.array(q, float); L = np.linalg.norm(q - p); w = (q - p) / L; x = np.cross([0, 1, 0] if abs(w[1]) < .9 else [1, 0, 0], w); x /= np.linalg.norm(x)
@@ -170,33 +161,34 @@ def arm(j, b):
     neck('upper', 0, True); neck('upper', 1, False); neck('fore', 1, True); neck('fore', 2, False); neck('hand', 2, True)
     for k in owner: say(k); P[k] = crumbs(np.concatenate([P[k]] + [s for _, s in new[k]])); new[k] = []
     for t, k in enumerate(owner): new[k].append(moved(barrel(found[t][2], uv, seg, n), (0, 0, JOINT[t])))
-    # the foot: Meshy's outside, then a rim and a sunk turntable that are round, so the barrel can face any way
-    S = P['base']; X, u = points(S); r = np.hypot(X[:, 0], X[:, 1]); q = kind(texel(base, u)) == 1; D = found[0][2]; ok = q & (X[:, 2] > 0) & (r > .044); X, r = X[ok], r[ok]; edge = float(np.percentile(r, 99.5)); a = np.floor((np.arctan2(X[:, 1], X[:, 0]) + np.pi) / (2 * np.pi) * 36).astype(int) % 36; cut = None; rows = []
-    for x in np.arange(edge - .0025, .047, -.0005): # inwards from the edge, while the ring is whole and even once its slope is taken off
-        m = (np.abs(r - x) < .0006) & (X[:, 2] > .010); z = X[m, 2]; full = len(np.unique(a[m])) if m.any() else 0; res = z - np.polyval(np.polyfit(r[m], z, 1), r[m]) if m.sum() > 60 else np.array([0, 9.]); spread = float(np.percentile(res, 97) - np.percentile(res, 3)); rows.append((round(x * 1000, 1), full, round(spread * 1000, 2)))
-        if full < 35 or spread > .0014: break
-        cut = x
-    if cut is None: cut = edge - .002; say('foot: no even ring found, trimming at its edge. rows (radius mm, sectors of 36, spread mm):', rows[:6])
-    cut = min(max(cut + .0005, .050), edge - .0012); zc = float(np.median(X[np.abs(r - cut) < .0006, 2])); top = float(np.percentile(X[r > cut - .001, 2], 98)); crest = zc + min(max(top - zc, 0), .002)
-    reach = float(np.hypot(np.sqrt(max(0, D['R'] ** 2 - (JOINT[0] - crest) ** 2)), D['L'] - .04 * D['R'])); inside = min(max(reach + .001, cut - .006), cut - .0022); floor = crest - .0035; b0 = .0012
-    say(f'foot: edge {edge * 1000:.1f} mm, trimmed at {cut * 1000:.1f} mm, rim top z {crest * 1000:.1f} mm, inner wall {inside * 1000:.1f} mm, turntable z {floor * 1000:.1f} mm; barrel corner reaches {reach * 1000:.1f} mm at rim height ({(inside - reach) * 1000:+.1f} mm to spare)')
-    rr = np.hypot(S[..., 0], S[..., 1]); up = S[..., 2] > zc - .006; near = up.all(1); keep, E = clip(S[near], rr[near] - cut); S = np.concatenate([S[~near], keep])
-    def settle(p): # the last 3 mm of Meshy's foot are eased onto the exact circle and height
-        q = p.copy(); h = np.hypot(p[..., 0], p[..., 1]); w = np.clip(1 - (h - cut) / .003, 0, 1) * (p[..., 2] > zc - .006); q[..., 2] += w * (zc - p[..., 2]); on = np.abs(h - cut) < .0003; s = np.where(on, cut / np.maximum(h, 1e-9), 1); q[..., 0] *= s; q[..., 1] *= s; return q
-    S[..., :3] = settle(S[..., :3]); E[..., :3] = settle(E[..., :3]); say('base'); P['base'] = crumbs(np.concatenate([S, skirt(E, lambda p: p * np.array([.985, .985, 1]) - np.array([0, 0, .0015]))]))
-    new['base'].append(turned([(uv['cream'], [(zc, cut), (crest, inside + b0 + max(0, (cut - inside - b0) * .4)), (crest, inside + b0)] + [(crest - b0 + b0 * np.cos(x), inside + b0 - b0 * np.sin(x)) for x in np.radians(np.linspace(0, 90, n + 2))] + [(floor, inside)]), (uv['brass'], [(floor, inside), (floor, 0)])], 'z', 2 * seg))
-    # the basket: a floor under the cup and three pads against its side
-    X, u = points(P['hand']); X = X - np.array([0, 0, JOINT[2]]); q = kind(texel(base, u)); m = (q == 2) & (X[:, 0] > .045) & (np.abs(X[:, 2]) < .02); (cx, cy), rc = circle(X[m][:, :2]); e = np.hypot(X[m, 0] - cx, X[m, 1] - cy); zr = np.percentile(X[m, 2], [1, 50, 99])
-    say(f'basket ring: centre {cx * 1000:.1f}, {cy * 1000:.1f} mm, opening {np.percentile(e, 1) * 1000:.1f} mm radius, z {zr[0] * 1000:.1f} to {zr[2] * 1000:.1f} mm; the cup stands {(CUP["z"] + CUP["h"] - zr[2]) * 1000:.1f} mm above it')
-    low = (X[:, 0] > .045) & (X[:, 2] < CUP['z'] + .010) & (X[:, 2] > CUP['z'] - .02); zl = np.percentile(X[low, 2], [1, 99]); low &= X[:, 2] < zl[0] + .009; (lx, ly), rl = circle(X[low][:, :2]); say(f'basket foot ring: centre {lx * 1000:.1f}, {ly * 1000:.1f} mm, radius {rl * 1000:.1f} mm, lowest z {zl[0] * 1000:.1f} mm')
-    z0 = CUP['z']; plate = turned([(uv['brass'], [(z0 - .0032, 0), (z0 - .0032, rl), (z0 - .0008, rl), (z0 - .0008, 0)])], 'z', seg * 2); mat = turned([(uv['wood'], [(z0 - .0010, 0), (z0 - .0010, .0325)] + arc((z0 - .0006, .0320), .0005, 90, 0, 2) + [(z0 - .0001, 0)])], 'z', seg); hand = [moved(plate, (lx, ly, 0)), moved(mat, (CUP['x'], 0, 0))]
-    d = X[m] - np.array([CUP['x'], 0, 0]); ang = np.degrees(np.arctan2(d[:, 1], d[:, 0])); dist = np.hypot(d[:, 0], d[:, 1])
+    # the foot: Meshy's outside up to one height, where its dome is whole, then a rim that eases its slightly oval outline into a round well with a sunk turntable, so the barrel can face any way
+    S = P['base']; D = found[0][2]; wall, zc = .0500, .0165; mid = S[:, :, :3].mean(1); S = S[~((np.hypot(mid[:, 0], mid[:, 1]) < wall) & (mid[:, 2] > .002))] # what lies inside the well is hidden or torn
+    while True:
+        K, E = clip(S, zc - S[..., 2]); r = np.hypot(E[..., 0], E[..., 1]); w = np.degrees(np.arctan2(E[..., 1], E[..., 0])); w1 = w[:, 0] + (w[:, 1] - w[:, 0] + 180) % 360 - 180; g = np.arange(-180, 180, .5)[:, None]; lo, hi = np.minimum(w[:, 0], w1), np.maximum(w[:, 0], w1)
+        open_ = (~(((g >= lo) & (g <= hi)) | ((g + 360 >= lo) & (g + 360 <= hi)) | ((g - 360 >= lo) & (g - 360 <= hi))).any(1)).sum()
+        if len(E) > 30 and open_ <= 8 and r.min() > wall + .0018: break
+        zc -= .0005; assert zc > .010, f'the foot has no whole outline: {len(E)} edges, {open_ / 2} degrees open, from {r.min()}'
+    crest, b0 = zc + .0017, .0016; floor = crest - .0035; reach = float(np.hypot(np.sqrt(D['R'] ** 2 - (JOINT[0] - crest) ** 2), D['L']))
+    say(f'foot: trimmed at z {zc * 1000:.1f} mm, outline of {len(E)} edges with {open_ / 2} degrees open, {r.min() * 1000:.1f} to {r.max() * 1000:.1f} mm out; well {wall * 1000:.1f} mm, rim z {crest * 1000:.1f}, turntable z {floor * 1000:.1f}; the barrel reaches {reach * 1000:.1f} mm at rim height')
+    t = np.linspace(-np.pi, np.pi, 3 * seg + 1); o = np.argsort(w.reshape(-1)); h = np.interp(np.degrees(t), w.reshape(-1)[o], r.reshape(-1)[o], period=360); t[-1], h[-1] = t[0], h[0]; ux, uy = np.cos(t), np.sin(t); rows = [(h - .0010, zc - .0012, 1., .3), (h, zc, .8, .6)] # starts just under Meshy's skin, so no crack can show
+    rows += [(wall + b0 + (h - wall - b0) * f, zc + (crest - zc) * e, m, 1.) for f, e, m in ((.62, .72, .45), (.25, .97, .15), (0, 1, 0))] + [(wall + b0 - b0 * np.sin(x), crest - b0 + b0 * np.cos(x), -np.sin(x), np.cos(x)) for x in np.radians(np.linspace(0, 90, n + 2))[1:]] + [(wall, floor - .001, -1., 0.)]
+    V = [np.stack([ux * a, uy * a, np.full_like(t, b), ux * m, uy * m, np.full_like(t, e), np.full_like(t, uv['cream'][0]), np.full_like(t, uv['cream'][1])], 1) for a, b, m, e in rows]; new['base'] += [quads(p[:-1], p[1:], q[1:], q[:-1]) for p, q in zip(V, V[1:])]
+    new['base'].append(turned([(uv['brass'], [(floor - .002, 0), (floor - .002, wall + .0005), (floor, wall + .0005), (floor, 0)])], 'z', 2 * seg)); say('base'); P['base'] = crumbs(K)
+    # the basket: a floor under the cup and a snug wooden collar on three brass spokes against its side. Meshy's rings are slightly oval, so the floor is too
+    X, u = points(P['hand']); X = X - np.array([0, 0, JOINT[2]]); q = kind(texel(base, u)); m = (q == 2) & (X[:, 0] > .036) & (np.abs(X[:, 2]) < .02); far = X[:, 0] > .036; zr = np.percentile(X[m, 2], [1, 50, 99]); tube = (zr[2] - zr[0]) / 2; zm = (zr[0] + zr[2]) / 2
+    def oval(Y, t): # centre and half sizes of a ring's middle line
+        y0, y1 = np.percentile(Y[:, 1], [.1, 99.9]); x1 = np.percentile(Y[:, 0], 99.9); s = np.abs(Y[:, 1] - (y0 + y1) / 2) > (y1 - y0) / 2 - t; cx = float(np.median(Y[s, 0])); return cx, float(y0 + y1) / 2, float(x1 - cx - t), float(y1 - y0) / 2 - t
+    zl = np.percentile(X[far, 2], [.2]); low = far & (X[:, 2] < zl[0] + .009); tl = .0053; hi_, lo_ = oval(X[m], tube), oval(X[low], tl); z0 = CUP['z']
+    say(f'basket ring: centre {hi_[0] * 1000:.1f}, half sizes {hi_[2] * 1000:.1f} by {hi_[3] * 1000:.1f} mm, z {zr[0] * 1000:.1f} to {zr[2] * 1000:.1f} mm; the cup stands {(z0 + CUP["h"] - zr[2]) * 1000:.1f} mm above it; foot ring: centre {lo_[0] * 1000:.1f}, half sizes {lo_[2] * 1000:.1f} by {lo_[3] * 1000:.1f} mm, lowest z {zl[0] * 1000:.1f} mm')
+    plate = turned([(uv['brass'], [(z0 - .0030, 0), (z0 - .0030, 1), (z0 - .0008, 1), (z0 - .0008, 0)])], 'z', seg * 2); plate[..., 0] *= lo_[2]; plate[..., 1] *= lo_[3]
+    mat = turned([(uv['wood'], [(z0 - .0010, 0), (z0 - .0010, .0325)] + arc((z0 - .0006, .0320), .0005, 90, 0, 2) + [(z0 - .0001, 0)])], 'z', seg); hand = [moved(plate, (lo_[0], lo_[1], 0)), moved(mat, (CUP['x'], 0, 0))]
+    c0, c1, ch, ce = CUP['r'], CUP['r'] + .0042, .0055, .0016; collar = [(-ch, c0 + ce)] + arc((-ch + ce, c1 - ce), ce, 180, 90, n + 1) + arc((ch - ce, c1 - ce), ce, 90, 0, n + 1) + arc((ch - ce, c0 + ce), ce, 0, -90, n + 1) + arc((-ch + ce, c0 + ce), ce, -90, -180, n + 1); hand.append(moved(turned([(uv['wood'], collar)], 'z', 2 * seg), (CUP['x'], 0, zm)))
+    d = X[far & (np.abs(X[:, 2] - zm) < .003)] - np.array([CUP['x'], 0, 0]); ang = np.degrees(np.arctan2(d[:, 1], d[:, 0])); dist = np.hypot(d[:, 0], d[:, 1])
     for w in (60, 180, 300):
-        g = np.abs((ang - w + 180) % 360 - 180) < 7; far = float(np.percentile(dist[g], 2)) if g.sum() > 20 else .041; far = max(far, CUP['r'] + .003); half = (.0080, .0016, .0062); back = (far + .0025 - CUP['r'] - .0022) / 2; say(f'pad at {w} degrees: from the cup at {CUP["r"] * 1000:.1f} mm to the ring at {far * 1000:.1f} mm')
-        hand += [moved(bent(pad(half, .0012, uv['wood'], 3 if hq else 2), CUP['r'] + half[1], np.radians(w), zr[1]), (CUP['x'], 0, 0)), moved(bent(pad((.0055, back, .0042), min(.0010, .6 * back), uv['brass'], 3 if hq else 2), CUP['r'] + .0022 + back, np.radians(w), zr[1]), (CUP['x'], 0, 0))]
+        g = np.abs((ang - w + 180) % 360 - 180) < 4; end = float(np.percentile(dist[g], 2)) + .004; v = np.array([np.cos(np.radians(w)), np.sin(np.radians(w)), 0]); at = np.array([CUP['x'], 0, zm]); hand.append(rod(at + v * (c1 - .0015), at + v * end, .0028, uv['brass'], seg // 2)); say(f'spoke at {w} degrees: from the collar at {c1 * 1000:.1f} mm to the ring at {end * 1000 - 4:.1f} mm')
     new['hand'] += [moved(h, (0, 0, JOINT[2])) for h in hand]
-    mm = lambda *v: [round(float(x) * 1000, 2) for x in v]; tube = (zr[2] - zr[0]) / 2 # sizes in millimetres, kept in the file for repair_check.py and print_hand.py
-    j['asset'] = dict(j['asset'], extras={'mkono_mm': {'barrels': [{k: mm(v)[0] for k, v in f[2].items()} for f in found], 'foot': dict(zip(('cut', 'rim', 'wall', 'turntable'), mm(cut, crest, inside, floor))), 'ring': mm(cx, cy, np.percentile(e, 1) + tube, zr[1], tube), 'low': mm(lx, ly, rl, zl[0])}})
+    mm = lambda *v: [round(float(x) * 1000, 2) for x in v] # sizes in millimetres, kept in the file for repair_check.py and print_hand.py
+    j['asset'] = dict(j['asset'], extras={'mkono_mm': {'barrels': [{k: mm(v)[0] for k, v in f[2].items()} for f in found], 'foot': dict(zip(('cut', 'rim', 'wall', 'turntable'), mm(zc, crest, wall, floor))), 'ring': mm(*hi_, zm, tube), 'low': mm(*lo_, zl[0])}})
     joint = {k: v for k, v in m0.items() if k != 'normalTexture'}; joint['name'] = 'joint'; j['materials'] = [m0, joint]; out = [] # new parts wear Meshy's paint, without its bumps
     for k, z in NODES:
         N = np.concatenate(new[k]); N[..., 2] -= z; P[k][..., 2] -= z; out.append((k, [(0, P[k]), (1, N)]))
