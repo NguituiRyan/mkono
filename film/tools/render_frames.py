@@ -20,6 +20,12 @@ def track(f):                                    # scene["track"] = json {"label
         p = bpy.data.objects[v].evaluated_get(dg).matrix_world.translation if isinstance(v, str) else Vector(v); c = world_to_camera_view(sc, sc.camera, p)
         o[k] = [round(c.x * 1920, 1), round((1 - c.y) * 1080, 1), round(c.z, 3)]
     json.dump(o, open(f"frames/{f:05d}.json", "w"))
+def peak():                                      # the most memory this Blender has asked for so far, in MB (Windows only)
+    if os.name != "nt": return ""
+    import ctypes; from ctypes import wintypes as w
+    class C(ctypes.Structure): _fields_ = [("cb", w.DWORD), ("faults", w.DWORD)] + [(n, ctypes.c_size_t) for n in ("peakws", "ws", "a", "b", "c", "d", "pagefile", "peakpagefile")]
+    c = C(); c.cb = ctypes.sizeof(C); k = ctypes.windll.kernel32; k.GetCurrentProcess.restype = w.HANDLE; g = k.K32GetProcessMemoryInfo; g.argtypes = [w.HANDLE, ctypes.POINTER(C), w.DWORD]
+    return f" peak {c.peakpagefile / 2**20:.0f}MB" if g(k.GetCurrentProcess(), ctypes.byref(c), c.cb) else ""
 for f in s["list"]:
     t = time.time(); sc.frame_set(f); track(f); r.filepath = os.path.abspath(f"frames/{f:05d}"); bpy.ops.render.render(write_still=True)
-    print(f"FRAME {f} {time.time() - t:.1f}s", flush=True)
+    print(f"FRAME {f} {time.time() - t:.1f}s{peak()}", flush=True)
